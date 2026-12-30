@@ -1,0 +1,275 @@
+<%- include('../../partials/header', { 
+  title: 'جميع المنتجات - بينتيلو برو',
+  user: typeof user !== 'undefined' ? user : null,
+  sessionPainter: typeof sessionPainter !== 'undefined' ? sessionPainter : null
+}) %>
+
+<!-- Products Listing Page -->
+<div dir="rtl" class="products-listing-page">
+  <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1 class="page-title">جميع المنتجات</h1>
+      <p class="page-subtitle">اكتشف مجموعتنا من الدهانات والأدوات الاحترافية</p>
+    </div>
+
+    <% if (products && products.length > 0) { %>
+    <!-- Products Grid -->
+    <div class="products-grid">
+      <% products.forEach(product => { %>
+      <div class="product-card">
+        <a href="/products/<%= product._id %>" class="product-link">
+          <!-- Image -->
+          <div class="product-image-wrap">
+            <img src="<%= (product.images && product.images[0]) ? product.images[0] : (product.image || '/images/default-product.png') %>" 
+                 alt="<%= product.name %>" 
+                 class="product-image" />
+            <!-- Category Badge -->
+            <span class="product-category-badge">
+              <%= product.category === 'paint' ? 'دهان' : product.category === 'tools' ? 'أدوات' : 'إكسسوارات' %>
+            </span>
+          </div>
+
+          <!-- Info -->
+          <div class="product-info">
+            <h3 class="product-name"><%= product.name %></h3>
+            <p class="product-description"><%= product.description.substring(0, 80) %>...</p>
+            
+            <div class="product-footer">
+              <span class="product-price"><%= product.price.toLocaleString('ar-DZ') %> دج</span>
+              <span class="btn-view-detail">عرض التفاصيل <i class="fas fa-arrow-left"></i></span>
+            </div>
+          </div>
+        </a>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <!-- Empty State -->
+    <div class="empty-state">
+      <i class="fas fa-box-open fa-4x" style="color: var(--accent-blue); opacity: 0.4;"></i>
+      <p class="mt-4 text-muted">لا توجد منتجات متاحة حالياً</p>
+      <a href="/ar" class="btn-back-home">العودة للرئيسية</a>
+    </div>
+    <% } %>
+
+  </div>
+</div>
+
+<!-- Styles -->
+<style>
+  :root {
+    --primary-blue: #295797;
+    --accent-blue: #1C84C1;
+    --primary-dark: #1E3F5C;
+    --text-dark: #1A202C;
+    --text-gray: #718096;
+    --bg-light: #F7FAFC;
+    --bg-white: #FFFFFF;
+    --border-light: #E2E8F0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.03);
+    --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    background-color: #F8FAFC;
+  }
+
+  .products-listing-page {
+    padding: 60px 0;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary-blue);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-gray);
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* Products Grid */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+  }
+
+  .product-card {
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-card:hover {
+    transform: translateY(-6px);
+    border-color: #CBD5E1;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .product-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Modernized Image Box */
+  .product-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1; /* Keeps images beautifully balanced and square like modern retail stores */
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Prevents stretching while scaling gracefully */
+    padding: 24px; /* Clean breathing room for product items */
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .product-card:hover .product-image {
+    transform: scale(1.06);
+  }
+
+  .product-category-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--primary-blue);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  .product-info {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .product-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .product-description {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    margin-bottom: 24px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-light);
+    padding-top: 18px;
+    margin-top: auto; /* Pushes footer neatly to the bottom */
+  }
+
+  .product-price {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--primary-blue);
+  }
+
+  .btn-view-detail {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .product-card:hover .btn-view-detail {
+    color: var(--accent-blue);
+    gap: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .btn-back-home {
+    display: inline-block;
+    margin-top: 20px;
+    background: var(--primary-blue);
+    color: white;
+    padding: 12px 28px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s;
+  }
+
+  .btn-back-home:hover {
+    background: var(--primary-dark);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 992px) {
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .products-grid {
+      grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+    }
+    .page-title {
+      font-size: 2rem;
+    }
+  }
+</style>
+
+<%- include('../../partials/footer') %>

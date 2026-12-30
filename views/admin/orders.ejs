@@ -1,0 +1,143 @@
+<%- include('../partials/header', { title: 'Orders & Leads - Paintello Pro' }) %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold mb-0" style="color:#1E3F5C;">Orders & Job Leads</h2>
+      <p class="text-muted small mb-0">Track store orders, direct painter bookings, and 3-quote job requests</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/admin/dashboard" class="btn btn-outline-secondary rounded-pill btn-sm">Dashboard</a>
+      <a href="/admin/painters" class="btn btn-outline-primary rounded-pill btn-sm">Painters</a>
+    </div>
+  </div>
+
+  <% if (success && success.length) { %><div class="alert alert-success rounded-3"><%= success[0] %></div><% } %>
+  <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
+
+  <!-- 3-Quote Job Requests -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-3">
+      <h5 class="fw-bold mb-0"><i class="fas fa-bolt text-warning me-2"></i>Post-a-Job Leads (<%= jobRequests.length %>)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Client</th><th>Wilaya</th><th>Service / Area</th><th>Matched Painters</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <% if (!jobRequests.length) { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">No job requests yet.</td></tr>
+            <% } %>
+            <% jobRequests.forEach(j => { %>
+              <tr>
+                <td>
+                  <div class="fw-semibold"><%= j.clientName %></div>
+                  <div class="small text-muted"><%= j.clientPhone %></div>
+                </td>
+                <td><%= j.wilaya %></td>
+                <td><%= j.serviceType %> · <%= j.area %> m²</td>
+                <td>
+                  <% (j.matchedPainters || []).forEach(p => { %>
+                    <span class="badge bg-light text-dark border me-1"><%= p.name %></span>
+                  <% }) %>
+                </td>
+                <td class="small text-muted"><%= new Date(j.createdAt).toLocaleDateString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct Painter Orders -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-3">
+      <h5 class="fw-bold mb-0"><i class="fas fa-paint-roller text-primary me-2"></i>Direct Painter Orders (<%= painterOrders.length %>)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Client</th><th>Painter</th><th>Area / Total</th><th>Commission</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% if (!painterOrders.length) { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">No direct orders yet.</td></tr>
+            <% } %>
+            <% painterOrders.forEach(o => { %>
+              <tr>
+                <td>
+                  <div class="fw-semibold"><%= o.guestClient?.name || 'Registered User' %></div>
+                  <div class="small text-muted"><%= o.guestClient?.phone || '' %> · <%= o.wilaya %></div>
+                </td>
+                <td><%= o.painter?.name || '-' %></td>
+                <td><%= o.area %> m² · <%= (o.totalAmount || 0).toLocaleString() %> DZD</td>
+                <td><%= (o.commission || 0).toLocaleString() %> DZD</td>
+                <td>
+                  <form action="/admin/painter-orders/<%= o._id %>/status" method="POST" class="d-flex gap-1">
+                    <select name="status" class="form-select form-select-sm" style="width:130px;">
+                      <% ['pending','accepted','in_progress','completed','cancelled'].forEach(st => { %>
+                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }) %>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill">Save</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Orders -->
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3">
+      <h5 class="fw-bold mb-0"><i class="fas fa-shopping-bag text-success me-2"></i>Store Product Orders (<%= storeOrders.length %>)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Customer</th><th>City</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% if (!storeOrders.length) { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">No store orders yet.</td></tr>
+            <% } %>
+            <% storeOrders.forEach(o => { %>
+              <tr>
+                <td>
+                  <div class="fw-semibold"><%= o.guest?.firstName %> <%= o.guest?.lastName %></div>
+                  <div class="small text-muted"><%= o.guest?.numero %></div>
+                </td>
+                <td><%= o.guest?.city %></td>
+                <td><%= (o.totalWithShipping || 0).toLocaleString() %> DZD</td>
+                <td>
+                  <span class="badge bg-light text-dark border"><%= o.paymentMethod %></span>
+                  <span class="badge bg-<%= o.paymentStatus === 'paid' ? 'success' : 'secondary' %>"><%= o.paymentStatus %></span>
+                </td>
+                <td>
+                  <form action="/admin/store-orders/<%= o._id %>/status" method="POST" class="d-flex gap-1">
+                    <select name="status" class="form-select form-select-sm" style="width:130px;">
+                      <% ['pending','confirmed','shipped','delivered','cancelled'].forEach(st => { %>
+                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }) %>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill">Save</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

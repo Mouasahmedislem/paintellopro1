@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /painter/
+Disallow: /client/
+Disallow: /admin/
+Disallow: /checkout
+Disallow: /confirmation
+Disallow: /payment/
+Disallow: /order/deliver/
+
+Sitemap: /sitemap.xml

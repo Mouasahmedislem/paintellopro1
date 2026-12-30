@@ -1,0 +1,848 @@
+<%- include('../partials/header', { title: 'انضم كدهان محترف - بينتيلو برو' }) %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
+
+  .pro-signup-page {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    background: linear-gradient(180deg, #E8EEF6 0%, #F4F7FB 100%);
+    padding: 40px 0 64px;
+    min-height: calc(100vh - 80px);
+  }
+  .pro-signup-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .pro-signup-card {
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(30, 63, 92, 0.12);
+    border: 1px solid #D7E2EE;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+  }
+  @media (max-width: 991px) {
+    .pro-signup-card {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left / Side Trade Benefits Panel (LickPro Decorator's Club style) */
+  .pro-benefits-panel {
+    background: linear-gradient(160deg, #1E3F5C 0%, #295797 55%, #1C84C1 100%);
+    color: #fff;
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .pro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 215, 0, 0.18);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    color: #FFD700;
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  .pro-benefits-panel h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+  .pro-benefits-panel .lead-text {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.96rem;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .benefit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .benefit-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: #FFD700;
+  }
+  .benefit-item strong {
+    display: block;
+    font-size: 0.98rem;
+    margin-bottom: 2px;
+  }
+  .benefit-item span {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+  }
+  .privacy-box {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.92);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .privacy-box i {
+    color: #6EE7B7;
+    margin-top: 3px;
+  }
+
+  /* Right Form Panel */
+  .pro-form-panel {
+    padding: 36px 40px;
+  }
+  @media (max-width: 575px) {
+    .pro-form-panel {
+      padding: 24px 20px;
+    }
+  }
+
+  /* Stepper */
+  .wizard-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .wizard-stepper::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    right: 40px;
+    left: 40px;
+    height: 3px;
+    background: #E2E8F0;
+    z-index: 0;
+  }
+  .step-dot-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .step-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .step-dot-wrap.active .step-circle {
+    background: #295797;
+    color: #fff;
+    transform: scale(1.06);
+  }
+  .step-dot-wrap.done .step-circle {
+    background: #10B981;
+    color: #fff;
+  }
+  .step-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #64748B;
+  }
+  .step-dot-wrap.active .step-label {
+    color: #295797;
+  }
+  .step-dot-wrap.done .step-label {
+    color: #059669;
+  }
+
+  .wizard-step {
+    display: none;
+    animation: fadeSlide 0.25s ease;
+  }
+  .wizard-step.active {
+    display: block;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1E3F5C;
+    margin-bottom: 4px;
+  }
+  .step-subtitle {
+    font-size: 0.9rem;
+    color: #64748B;
+    margin-bottom: 22px;
+  }
+
+  .pro-form-panel .form-label {
+    font-weight: 700;
+    color: #1E3F5C;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .pro-form-panel .form-control,
+  .pro-form-panel .form-select {
+    border-radius: 12px;
+    border: 1.5px solid #D7E2EE;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pro-form-panel .form-control:focus,
+  .pro-form-panel .form-select:focus {
+    border-color: #1C84C1;
+    box-shadow: 0 0 0 3px rgba(28, 132, 193, 0.14);
+  }
+
+  /* Clickable specialization cards */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 480px) {
+    .spec-grid { grid-template-columns: 1fr; }
+  }
+  .spec-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid #D7E2EE;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #F8FAFC;
+    user-select: none;
+  }
+  .spec-card input {
+    display: none;
+  }
+  .spec-card .spec-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #E8EEF6;
+    color: #295797;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .spec-card .spec-text strong {
+    display: block;
+    font-size: 0.92rem;
+    color: #1E3F5C;
+  }
+  .spec-card .spec-text small {
+    font-size: 0.78rem;
+    color: #64748B;
+  }
+  .spec-card.selected {
+    border-color: #295797;
+    background: rgba(41, 87, 151, 0.06);
+    box-shadow: 0 4px 12px rgba(41, 87, 151, 0.12);
+  }
+  .spec-card.selected .spec-icon {
+    background: #295797;
+    color: #fff;
+  }
+
+  /* Drag-and-drop ID upload */
+  .upload-dropzone {
+    border: 2px dashed #B6C6D9;
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    background: #F8FAFC;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .upload-dropzone:hover,
+  .upload-dropzone.dragover {
+    border-color: #1C84C1;
+    background: #EFF6FF;
+  }
+  .upload-dropzone i {
+    font-size: 2rem;
+    color: #295797;
+    margin-bottom: 10px;
+  }
+  .upload-dropzone p {
+    margin: 0 0 4px;
+    font-weight: 700;
+    color: #1E3F5C;
+  }
+  .upload-dropzone small {
+    color: #64748B;
+  }
+  .id-preview-wrap {
+    margin-top: 14px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+  }
+  .id-preview-wrap img {
+    width: 68px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #D1FAE5;
+  }
+
+  /* Wizard buttons */
+  .wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #E2E8F0;
+  }
+  .btn-wizard-next,
+  .btn-wizard-submit {
+    background: linear-gradient(135deg, #295797, #1C84C1);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 30px;
+    font-weight: 700;
+    font-size: 0.98rem;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-wizard-next:hover,
+  .btn-wizard-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(41, 87, 151, 0.25);
+    color: #fff;
+  }
+  .btn-wizard-prev {
+    background: transparent;
+    border: 1.5px solid #CBD5E1;
+    color: #334155;
+    border-radius: 50px;
+    padding: 11px 24px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-wizard-prev:hover {
+    background: #F1F5F9;
+  }
+  .inline-step-error {
+    display: none;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+</style>
+
+<div class="pro-signup-page" dir="rtl">
+  <div class="pro-signup-shell">
+    <div class="pro-signup-card">
+      <!-- Side Benefits Panel -->
+      <aside class="pro-benefits-panel">
+        <div>
+          <div class="pro-badge">
+            <i class="fas fa-award"></i>
+            <span>نادي الدهانين المحترفين</span>
+          </div>
+          <h1>حوّل خبرتك في الدهان إلى دخل مستمر وعملاء موثوقين</h1>
+          <p class="lead-text">انضم إلى شبكة Paintello Pro في الجزائر — منصة مصممة على معايير عالمية لتسهيل حصولك على مشاريع حقيقية.</p>
+
+          <ul class="benefit-list">
+            <li class="benefit-item">
+              <div class="benefit-icon"><i class="fas fa-briefcase"></i></div>
+              <div>
+                <strong>طلبات عملاء مباشرة في ولايتك</strong>
+                <span>استقبل مشاريع سكنية وتجارية بدون تكاليف إعلانات أو سماسرة.</span>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <div class="benefit-icon"><i class="fas fa-tags"></i></div>
+              <div>
+                <strong>أسعار خاصة للأعضاء على الدهانات</strong>
+                <span>احصل على تخفيضات حصرية في متجر الدهانين للأدوات والطلاء الاحترافي.</span>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <div class="benefit-icon"><i class="fas fa-shield-alt"></i></div>
+              <div>
+                <strong>شارة "دهان موثّق" ومعرض أعمال</strong>
+                <span>ملف احترافي يزيد من ثقة الزبائن ويضاعف فرص قبول عروضك.</span>
+              </div>
+            </li>
+            <li class="benefit-item">
+              <div class="benefit-icon"><i class="fas fa-percent"></i></div>
+              <div>
+                <strong>عمولة شفافة 10% فقط عند القبول</strong>
+                <span>لا توجد اشتراكات شهرية — ادفع فقط عندما تقبل عملاً فعلياً.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="privacy-box">
+          <i class="fas fa-lock"></i>
+          <div>
+            <strong>خصوصية وأمان بياناتك</strong><br>
+            بطاقة الهوية تُستخدم للتحقق من قبل فريقنا فقط ولا تظهر أبداً للعملاء أو للعامة.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Wizard Form Panel -->
+      <div class="pro-form-panel">
+        <!-- Flash alerts -->
+        <% if (success && success.length) { %>
+          <% success.forEach(msg => { %>
+            <div class="alert alert-success alert-dismissible fade show rounded-3"><%= msg %></div>
+          <% }) %>
+        <% } %>
+        <% if (error && error.length) { %>
+          <% error.forEach(msg => { %>
+            <div class="alert alert-danger alert-dismissible fade show rounded-3"><%= msg %></div>
+          <% }) %>
+        <% } %>
+        <% if (warning && warning.length) { %>
+          <% warning.forEach(msg => { %>
+            <div class="alert alert-warning alert-dismissible fade show rounded-3"><%= msg %></div>
+          <% }) %>
+        <% } %>
+        <% if (info && info.length) { %>
+          <% info.forEach(msg => { %>
+            <div class="alert alert-info alert-dismissible fade show rounded-3"><%= msg %></div>
+          <% }) %>
+        <% } %>
+
+        <!-- Stepper -->
+        <div class="wizard-stepper" aria-label="خطوات التسجيل">
+          <div class="step-dot-wrap active" data-step-indicator="1">
+            <div class="step-circle">1</div>
+            <span class="step-label">الحساب</span>
+          </div>
+          <div class="step-dot-wrap" data-step-indicator="2">
+            <div class="step-circle">2</div>
+            <span class="step-label">المهنة والولاية</span>
+          </div>
+          <div class="step-dot-wrap" data-step-indicator="3">
+            <div class="step-circle">3</div>
+            <span class="step-label">التوثيق والتأكيد</span>
+          </div>
+        </div>
+
+        <div id="inlineStepError" class="inline-step-error"></div>
+
+        <form action="/auth/register-painter" method="POST" enctype="multipart/form-data" id="painterRegistrationForm" novalidate>
+          <!-- STEP 1: Personal Info -->
+          <div class="wizard-step active" data-step="1">
+            <h2 class="step-title">أنشئ حسابك المهني</h2>
+            <p class="step-subtitle">ابدأ بمعلوماتك الأساسية — لن يستغرق التسجيل أكثر من دقيقتين.</p>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="name" class="form-label">الاسم الكامل *</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="مثال: كريم بن علي" value="<%= oldInput.name || '' %>" required>
+              </div>
+              <div class="col-md-6">
+                <label for="phone" class="form-label">رقم الهاتف (واتساب) *</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="0551234567" value="<%= oldInput.phone || '' %>" pattern="0[5-7][0-9]{8}" required>
+                <div class="form-text">التنسيق: 05 / 06 / 07 متبوعاً بـ 8 أرقام</div>
+              </div>
+              <div class="col-12">
+                <label for="email" class="form-label">البريد الإلكتروني *</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" value="<%= oldInput.email || '' %>" required>
+              </div>
+              <div class="col-md-6">
+                <label for="password" class="form-label">كلمة المرور *</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="6 أحرف على الأقل" minlength="6" required>
+              </div>
+              <div class="col-md-6">
+                <label for="confirmPassword" class="form-label">تأكيد كلمة المرور *</label>
+                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="أعد إدخال كلمة المرور" minlength="6" required>
+              </div>
+            </div>
+
+            <div class="wizard-actions">
+              <span class="text-muted small">
+                لديك حساب بالفعل؟ <a href="/auth/login-painter" class="fw-bold text-decoration-none">تسجيل الدخول</a>
+              </span>
+              <button type="button" class="btn-wizard-next" onclick="goToStep(2)">
+                <span>التالي: المهنة والولاية</span>
+                <i class="fas fa-arrow-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Trade Info & Location -->
+          <div class="wizard-step" data-step="2">
+            <h2 class="step-title">خبرتك ومنطقة عملك</h2>
+            <p class="step-subtitle">تظهر هذه المعلومات للعملاء لمساعدتهم في اختيارك بسرعة.</p>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="experience" class="form-label">سنوات الخبرة *</label>
+                <input type="number" class="form-control" id="experience" name="experience" placeholder="مثال: 5" value="<%= oldInput.experience || '' %>" min="0" max="50" required>
+              </div>
+              <div class="col-md-6">
+                <label for="pricePerSqm" class="form-label">السعر التقريبي لكل م² (دج) *</label>
+                <input type="number" class="form-control" id="pricePerSqm" name="pricePerSqm" placeholder="مثال: 450" value="<%= oldInput.pricePerSqm || '' %>" min="50" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">اختر تخصصاتك (واحد أو أكثر) *</label>
+              <% const oldSpec = oldInput.specialization || []; %>
+              <% const hasSpec = (val) => Array.isArray(oldSpec) ? oldSpec.includes(val) : oldSpec === val; %>
+              <div class="spec-grid">
+                <label class="spec-card <%= hasSpec('interior') ? 'selected' : '' %>">
+                  <input type="checkbox" name="specialization" value="interior" id="interior" <%= hasSpec('interior') ? 'checked' : '' %>>
+                  <div class="spec-icon"><i class="fas fa-couch"></i></div>
+                  <div class="spec-text"><strong>دهان داخلي</strong><small>غرف، صالونات، أسقف</small></div>
+                </label>
+                <label class="spec-card <%= hasSpec('exterior') ? 'selected' : '' %>">
+                  <input type="checkbox" name="specialization" value="exterior" id="exterior" <%= hasSpec('exterior') ? 'checked' : '' %>>
+                  <div class="spec-icon"><i class="fas fa-building"></i></div>
+                  <div class="spec-text"><strong>دهان خارجي</strong><small>واجهات ومقاومة للطقس</small></div>
+                </label>
+                <label class="spec-card <%= hasSpec('commercial') ? 'selected' : '' %>">
+                  <input type="checkbox" name="specialization" value="commercial" id="commercial" <%= hasSpec('commercial') ? 'checked' : '' %>>
+                  <div class="spec-icon"><i class="fas fa-store"></i></div>
+                  <div class="spec-text"><strong>تجاري</strong><small>محلات، مكاتب، مشاريع</small></div>
+                </label>
+                <label class="spec-card <%= hasSpec('residential') ? 'selected' : '' %>">
+                  <input type="checkbox" name="specialization" value="residential" id="residential" <%= hasSpec('residential') ? 'checked' : '' %>>
+                  <div class="spec-icon"><i class="fas fa-home"></i></div>
+                  <div class="spec-text"><strong>سكني</strong><small>شقق، فيلات، منازل</small></div>
+                </label>
+              </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+              <div class="col-md-8">
+                <label for="wilaya" class="form-label">الولاية *</label>
+                <select class="form-select" id="wilaya" name="wilaya" required>
+                  <option value="">اختر الولاية</option>
+                  <% wilayas.forEach(wilaya => { %>
+                    <option value="<%= wilaya.name %>" data-number="<%= wilaya.number %>" <%= (oldInput.wilaya === wilaya.name) ? 'selected' : '' %>>
+                      <%= wilaya.number %> - <%= wilaya.name %>
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="wilayaNumber" class="form-label">رقم الولاية</label>
+                <input type="number" class="form-control bg-light" id="wilayaNumber" name="wilayaNumber" value="<%= oldInput.wilayaNumber || '' %>" readonly required>
+              </div>
+              <div class="col-12">
+                <label for="address" class="form-label">العنوان / البلدية *</label>
+                <input type="text" class="form-control" id="address" name="address" placeholder="البلدية أو الحي" value="<%= oldInput.address || '' %>" required>
+              </div>
+            </div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn-wizard-prev" onclick="goToStep(1)">
+                <i class="fas fa-arrow-right"></i>
+                <span>السابق</span>
+              </button>
+              <button type="button" class="btn-wizard-next" onclick="goToStep(3)">
+                <span>التالي: التوثيق</span>
+                <i class="fas fa-arrow-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Verification & Submit -->
+          <div class="wizard-step" data-step="3">
+            <h2 class="step-title">توثيق الهوية وإتمام الطلب</h2>
+            <p class="step-subtitle">نوثّق كل دهان لحماية سمعة المنصة وكسب ثقة العملاء.</p>
+
+            <div class="mb-3">
+              <label for="idCard" class="form-label">صورة بطاقة الهوية الوطنية *</label>
+              <input type="file" id="idCard" name="idCard" accept="image/jpeg,image/png,image/webp" class="d-none" required>
+              <div class="upload-dropzone" id="idDropzone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>اضغط لرفع صورة البطاقة أو اسحبها إلى هنا</p>
+                <small>الحد الأقصى 2 ميجابايت — صيغ مدعومة: JPG, PNG, WebP</small>
+              </div>
+              <div class="id-preview-wrap" id="idPreviewWrap">
+                <img id="idPreviewImg" src="" alt="معاينة البطاقة">
+                <div class="flex-grow-1">
+                  <strong id="idFileName" class="d-block small text-dark"></strong>
+                  <span id="idFileSize" class="small text-muted"></span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" id="removeIdBtn">حذف</button>
+              </div>
+            </div>
+
+            <div class="alert alert-light border rounded-3 d-flex align-items-start gap-2 mb-3">
+              <i class="fas fa-images text-primary mt-1"></i>
+              <div class="small text-muted">
+                <strong class="text-dark">معرض أعمالك (Portfolio):</strong>
+                بعد قبول حسابك، يمكنك إرسال صور مشاريعك السابقة لفريقنا وسنقوم بإضافتها لملفك مجاناً.
+              </div>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="terms" required>
+              <label class="form-check-label small" for="terms">
+                أوافق على <a href="/terms" class="text-decoration-none fw-bold">شروط الخدمة</a> و
+                <a href="/privacy" class="text-decoration-none fw-bold">سياسة الخصوصية</a> وهيكل العمولة (10%).
+              </label>
+            </div>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn-wizard-prev" onclick="goToStep(2)">
+                <i class="fas fa-arrow-right"></i>
+                <span>السابق</span>
+              </button>
+              <button type="submit" class="btn-wizard-submit">
+                <i class="fas fa-user-check"></i>
+                <span>تقديم طلب الانضمام</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+
+  const stepErrorEl = document.getElementById('inlineStepError');
+  const form = document.getElementById('painterRegistrationForm');
+  let currentStep = 1;
+
+  function showStepError(msg) {
+    stepErrorEl.textContent = msg;
+    stepErrorEl.style.display = 'block';
+    stepErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function clearStepError() {
+    stepErrorEl.style.display = 'none';
+    stepErrorEl.textContent = '';
+  }
+
+  function validateStep(step) {
+    clearStepError();
+    if (step === 1) {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      if (!name || !phone || !email || !pass || !confirm) {
+        showStepError('يرجى ملء جميع الحقول المطلوبة في هذه الخطوة.');
+        return false;
+      }
+      if (!/^0[5-7][0-9]{8}$/.test(phone)) {
+        showStepError('يرجى إدخال رقم هاتف جزائري صحيح يبدأ بـ 05 أو 06 أو 07.');
+        return false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showStepError('يرجى إدخال بريد إلكتروني صحيح.');
+        return false;
+      }
+      if (pass.length < 6) {
+        showStepError('يجب أن تكون كلمة المرور 6 أحرف على الأقل.');
+        return false;
+      }
+      if (pass !== confirm) {
+        showStepError('كلمتا المرور غير متطابقتين.');
+        return false;
+      }
+    }
+    if (step === 2) {
+      const exp = document.getElementById('experience').value;
+      const price = document.getElementById('pricePerSqm').value;
+      const specs = document.querySelectorAll('input[name="specialization"]:checked');
+      const wilaya = document.getElementById('wilaya').value;
+      const address = document.getElementById('address').value.trim();
+      if (exp === '' || !price || !wilaya || !address) {
+        showStepError('يرجى إدخال الخبرة والسعر والولاية والعنوان.');
+        return false;
+      }
+      if (specs.length === 0) {
+        showStepError('يرجى اختيار تخصص واحد على الأقل.');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function goToStep(target) {
+    if (target > currentStep && !validateStep(currentStep)) return;
+    currentStep = target;
+    document.querySelectorAll('.wizard-step').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.step) === target);
+    });
+    document.querySelectorAll('.step-dot-wrap').forEach(el => {
+      const n = Number(el.dataset.stepIndicator);
+      el.classList.toggle('active', n === target);
+      el.classList.toggle('done', n < target);
+    });
+    clearStepError();
+  }
+
+  // Clickable specialization cards
+  document.querySelectorAll('.spec-card').forEach(card => {
+    const input = card.querySelector('input[type="checkbox"]');
+    card.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'INPUT') {
+        input.checked = !input.checked;
+      }
+      card.classList.toggle('selected', input.checked);
+    });
+  });
+
+  // Auto-fill wilayaNumber when wilaya changes
+  const wilayaSelect = document.getElementById('wilaya');
+  const wilayaNumberInput = document.getElementById('wilayaNumber');
+  function syncWilayaNumber() {
+    const selected = wilayaSelect.options[wilayaSelect.selectedIndex];
+    wilayaNumberInput.value = selected ? (selected.dataset.number || '') : '';
+  }
+  wilayaSelect.addEventListener('change', syncWilayaNumber);
+  syncWilayaNumber();
+
+  // Drag & drop ID card upload + preview
+  const idInput = document.getElementById('idCard');
+  const dropzone = document.getElementById('idDropzone');
+  const previewWrap = document.getElementById('idPreviewWrap');
+  const previewImg = document.getElementById('idPreviewImg');
+  const fileNameEl = document.getElementById('idFileName');
+  const fileSizeEl = document.getElementById('idFileSize');
+  const removeBtn = document.getElementById('removeIdBtn');
+
+  function handleFile(file) {
+    clearStepError();
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showStepError('يرجى رفع صورة صالحة (JPG, PNG, WebP).');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showStepError('حجم الصورة أكبر من 2 ميجابايت. يرجى اختيار صورة أصغر.');
+      idInput.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      fileNameEl.textContent = file.name;
+      fileSizeEl.textContent = (file.size / 1024).toFixed(0) + ' KB';
+      previewWrap.style.display = 'flex';
+      dropzone.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  dropzone.addEventListener('click', () => idInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+      idInput.files = e.dataTransfer.files;
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+  idInput.addEventListener('change', () => handleFile(idInput.files[0]));
+  removeBtn.addEventListener('click', () => {
+    idInput.value = '';
+    previewWrap.style.display = 'none';
+    dropzone.style.display = 'block';
+  });
+
+  // Final validation + GTM event
+  form.addEventListener('submit', function(e) {
+    if (!validateStep(1)) { e.preventDefault(); goToStep(1); return; }
+    if (!validateStep(2)) { e.preventDefault(); goToStep(2); return; }
+    if (!idInput.files || !idInput.files.length) {
+      e.preventDefault();
+      showStepError('يرجى رفع صورة بطاقة الهوية الوطنية.');
+      return;
+    }
+    if (!document.getElementById('terms').checked) {
+      e.preventDefault();
+      showStepError('يرجى الموافقة على الشروط والأحكام للمتابعة.');
+      return;
+    }
+
+    window.dataLayer.push({
+      'event': 'ga4_sign_up',
+      'user_wilaya': wilayaSelect.value,
+      'painter_price_sqm': parseInt(document.getElementById('pricePerSqm').value, 10) || 0,
+      'painter_experience': parseInt(document.getElementById('experience').value, 10) || 0,
+      'painter_specialization': Array.from(document.querySelectorAll('input[name="specialization"]:checked'))
+        .map(cb => cb.value).join(', ')
+    });
+  });
+
+  // Auto-dismiss flash alerts
+  setTimeout(() => {
+    document.querySelectorAll('.alert-dismissible').forEach(alert => {
+      if (window.bootstrap && bootstrap.Alert) {
+        new bootstrap.Alert(alert).close();
+      }
+    });
+  }, 5000);
+</script>
+
+<%- include('../partials/footer') %>

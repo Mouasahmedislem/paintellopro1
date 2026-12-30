@@ -1,0 +1,335 @@
+<%- include('../partials/header', {
+  title: 'Paint Calculator (m² to Liters & Cost) - Paintello Pro',
+  metaDescription: 'Free Algeria paint calculator. Calculate exact wall area in m², liters of primer and paint needed, estimated labor cost in DZD, and recommended products.'
+}) %>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How many square meters does 1 liter of paint cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Standard interior emulsion paint covers roughly 9 to 11 m² per liter per coat on smooth prepared walls. Textured or porous walls absorb more paint."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does painting cost per m² in Algeria?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Labor rates for professional painters in Algeria typically range between 350 and 900 DZD per m² depending on wall preparation, paint finish, and wilaya."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I apply a primer coat before painting?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, a single coat of primer seals bare plaster, improves adhesion, evens out absorption, and reduces the number of topcoats needed."
+      }
+    }
+  ]
+}
+</script>
+
+<style>
+  .calc-hero {
+    background: linear-gradient(135deg, #1E3F5C 0%, #295797 55%, #1C84C1 100%);
+    padding: 40px 0 68px;
+    color: #fff;
+    text-align: center;
+  }
+  .calc-shell { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 28px;
+    margin-top: -38px;
+    margin-bottom: 48px;
+    align-items: start;
+  }
+  @media (max-width: 991px) { .calc-grid { grid-template-columns: 1fr; } }
+  .calc-card, .result-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 28px 30px;
+    box-shadow: 0 14px 36px rgba(30,63,92,0.1);
+    border: 1px solid #D7E2EE;
+  }
+  .result-card { position: sticky; top: 24px; }
+  .calc-card .form-label { font-weight: 700; color: #1E3F5C; font-size: 0.9rem; }
+  .calc-card .form-control, .calc-card .form-select {
+    border-radius: 12px;
+    border: 1.5px solid #D7E2EE;
+    padding: 10px 14px;
+  }
+  .metric-box {
+    background: #F4F8FC;
+    border: 1px solid #D7E5F5;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+  }
+  .metric-box strong { display: block; font-size: 1.65rem; font-weight: 800; color: #295797; }
+  .metric-box span { font-size: 0.82rem; color: #64748B; }
+  .cost-highlight {
+    background: linear-gradient(135deg, #295797, #1C84C1);
+    color: #fff;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 18px 0;
+  }
+  .prod-mini-card {
+    background: #fff;
+    border: 1px solid #D7E2EE;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+  }
+  .prod-mini-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(41,87,151,0.12); }
+  .prod-mini-card img { width: 100%; height: 150px; object-fit: cover; }
+</style>
+
+<div class="calc-hero">
+  <div class="calc-shell">
+    <span class="badge rounded-pill mb-2" style="background:rgba(255,215,0,0.2);color:#FFD700;">
+      <i class="fas fa-calculator me-1"></i> Free Tool · حاسبة الصباغة
+    </span>
+    <h1 class="fw-bold mb-2">Smart Paint Calculator</h1>
+    <p class="mb-0 opacity-75">Calculate exact wall area (m²), paint &amp; primer liters, and estimated painter cost in Algeria (DZD).</p>
+  </div>
+</div>
+
+<div class="calc-shell">
+  <div class="calc-grid">
+    <!-- Inputs -->
+    <div class="calc-card">
+      <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-ruler-combined me-2 text-primary"></i>Room Dimensions</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="length" class="form-label">Length (m)</label>
+          <input type="number" id="length" class="form-control" value="5" min="1" step="0.1">
+        </div>
+        <div class="col-md-4">
+          <label for="width" class="form-label">Width (m)</label>
+          <input type="number" id="width" class="form-control" value="4" min="1" step="0.1">
+        </div>
+        <div class="col-md-4">
+          <label for="height" class="form-label">Ceiling Height (m)</label>
+          <input type="number" id="height" class="form-control" value="2.8" min="1.5" step="0.1">
+        </div>
+      </div>
+
+      <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-door-open me-2 text-primary"></i>Openings &amp; Options</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="doors" class="form-label">Doors (~1.8 m² each)</label>
+          <input type="number" id="doors" class="form-control" value="1" min="0">
+        </div>
+        <div class="col-md-4">
+          <label for="windows" class="form-label">Windows (~1.5 m² each)</label>
+          <input type="number" id="windows" class="form-control" value="1" min="0">
+        </div>
+        <div class="col-md-4">
+          <label for="rooms" class="form-label">Number of Rooms</label>
+          <input type="number" id="rooms" class="form-control" value="1" min="1">
+        </div>
+        <div class="col-md-6">
+          <label for="coats" class="form-label">Number of Paint Coats</label>
+          <select id="coats" class="form-select">
+            <option value="1">1 Coat (refresh)</option>
+            <option value="2" selected>2 Coats (recommended)</option>
+            <option value="3">3 Coats (color change)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="coverage" class="form-label">Wall Texture</label>
+          <select id="coverage" class="form-select">
+            <option value="11">Smooth wall (11 m²/L)</option>
+            <option value="9.5" selected>Standard plaster (9.5 m²/L)</option>
+            <option value="7.5">Rough / textured (7.5 m²/L)</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" id="includeCeiling">
+            <label class="form-check-label fw-semibold" for="includeCeiling">Include ceiling area</label>
+          </div>
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" id="includePrimer" checked>
+            <label class="form-check-label fw-semibold" for="includePrimer">Include 1 coat of primer</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="laborRate" class="form-label">Painter Rate (DZD / m²)</label>
+          <input type="number" id="laborRate" class="form-control" value="<%= avgRate %>" min="100" step="50">
+          <div class="form-text">Platform avg: ~<%= avgRate %> DZD/m²</div>
+        </div>
+      </div>
+
+      <!-- Suggested Wilaya Jump -->
+      <div class="p-3 rounded-4 border" style="background:#F8FAFC;">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-7">
+            <label for="calcWilaya" class="form-label mb-1">Find verified painters in your wilaya:</label>
+            <select id="calcWilaya" class="form-select">
+              <option value="">All Wilayas</option>
+              <% wilayas.forEach(w => { %>
+                <option value="<%= w.name %>"><%= w.number %> - <%= w.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-5 d-grid align-self-end">
+            <a id="findProsBtn" href="/painters" class="btn btn-primary rounded-pill py-2 fw-bold" style="background:#295797;border:none;">
+              <i class="fas fa-search me-1"></i> See Painters
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Result Card -->
+    <aside class="result-card">
+      <h5 class="fw-bold mb-3" style="color:#1E3F5C;">Your Estimate</h5>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <div class="metric-box">
+            <strong id="outArea">0 m²</strong>
+            <span>Paintable Area</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="metric-box">
+            <strong id="outPaintL">0 L</strong>
+            <span>Topcoat Paint</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="metric-box">
+            <strong id="outPrimerL">0 L</strong>
+            <span>Primer Needed</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="metric-box">
+            <strong id="outBuckets">0</strong>
+            <span>10L Buckets (est.)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-highlight">
+        <div class="small opacity-75">Estimated Labor Cost (Painter)</div>
+        <div class="fs-2 fw-bold" id="outLabor">0 DZD</div>
+        <div class="small opacity-75 mt-1">Based on <span id="outRateLabel"><%= avgRate %></span> DZD/m²</div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <a href="/post-job" id="postJobFromCalc" class="btn btn-success rounded-pill py-2 fw-bold">
+          <i class="fas fa-bolt me-1"></i> Get 3 Free Quotes for This Project
+        </a>
+        <a href="/products/ar" class="btn btn-outline-primary rounded-pill py-2 fw-semibold">
+          <i class="fas fa-shopping-bag me-1"></i> Shop Quality Paints
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Recommended Products from Store -->
+  <% if (products && products.length) { %>
+    <section class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0" style="color:#1E3F5C;">Recommended Paints &amp; Tools</h4>
+        <a href="/products/ar" class="text-decoration-none fw-semibold">Browse All →</a>
+      </div>
+      <div class="row g-3">
+        <% products.forEach(p => { %>
+          <div class="col-6 col-md-3">
+            <div class="prod-mini-card">
+              <img src="<%= p.images?.[0] || p.image || '/images/default-product.png' %>" alt="<%= p.name %>">
+              <div class="p-3">
+                <div class="fw-bold small text-truncate"><%= p.name %></div>
+                <div class="fw-bold text-primary my-1"><%= (p.price || 0).toLocaleString() %> DZD</div>
+                <a href="/products/<%= p._id %>" class="btn btn-sm btn-outline-primary w-100 rounded-pill">View</a>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- FAQ Section (matches JSON-LD) -->
+  <section class="bg-white rounded-4 p-4 p-md-5 border shadow-sm mb-5">
+    <h4 class="fw-bold mb-4" style="color:#1E3F5C;">Frequently Asked Questions</h4>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <h6 class="fw-bold">How much does 1 liter cover?</h6>
+        <p class="text-muted small mb-0">Standard interior paint covers roughly 9–11 m² per liter per coat on smooth prepared walls.</p>
+      </div>
+      <div class="col-md-4">
+        <h6 class="fw-bold">How much does painting cost per m²?</h6>
+        <p class="text-muted small mb-0">In Algeria, verified painters typically charge 350–900 DZD/m² depending on wall condition, finish, and wilaya.</p>
+      </div>
+      <div class="col-md-4">
+        <h6 class="fw-bold">Should I use primer?</h6>
+        <p class="text-muted small mb-0">Yes — one coat of primer seals new plaster, saves topcoat liters, and helps your color last longer.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const ids = ['length','width','height','doors','windows','rooms','coats','coverage','includeCeiling','includePrimer','laborRate'];
+  const el = id => document.getElementById(id);
+
+  function calculate() {
+    const length = Math.max(0, parseFloat(el('length').value) || 0);
+    const width = Math.max(0, parseFloat(el('width').value) || 0);
+    const height = Math.max(0, parseFloat(el('height').value) || 0);
+    const doors = Math.max(0, parseInt(el('doors').value, 10) || 0);
+    const windows = Math.max(0, parseInt(el('windows').value, 10) || 0);
+    const rooms = Math.max(1, parseInt(el('rooms').value, 10) || 1);
+    const coats = Math.max(1, parseInt(el('coats').value, 10) || 2);
+    const coverage = Math.max(1, parseFloat(el('coverage').value) || 9.5);
+    const rate = Math.max(0, parseFloat(el('laborRate').value) || 0);
+
+    const wallArea = 2 * (length + width) * height;
+    const ceilingArea = el('includeCeiling').checked ? (length * width) : 0;
+    const deductions = (doors * 1.8) + (windows * 1.5);
+    const netRoomArea = Math.max(0, wallArea + ceilingArea - deductions);
+    const totalArea = netRoomArea * rooms;
+
+    // 10% waste buffer
+    const paintLiters = Math.ceil((totalArea * coats / coverage) * 1.1);
+    const primerLiters = el('includePrimer').checked ? Math.ceil((totalArea / 10) * 1.05) : 0;
+    const buckets10L = Math.ceil((paintLiters + primerLiters) / 10);
+    const laborCost = Math.round(totalArea * rate);
+
+    el('outArea').textContent = totalArea.toFixed(1) + ' m²';
+    el('outPaintL').textContent = paintLiters + ' L';
+    el('outPrimerL').textContent = primerLiters + ' L';
+    el('outBuckets').textContent = buckets10L;
+    el('outLabor').textContent = laborCost.toLocaleString() + ' DZD';
+    el('outRateLabel').textContent = rate.toLocaleString();
+
+    // Carry area into Post-a-Job link
+    const postBtn = el('postJobFromCalc');
+    postBtn.href = `/post-job?area=${Math.max(1, Math.round(totalArea))}` + (el('calcWilaya').value ? `&wilaya=${encodeURIComponent(el('calcWilaya').value)}` : '');
+  }
+
+  ids.forEach(id => el(id).addEventListener('input', calculate));
+  ids.forEach(id => el(id).addEventListener('change', calculate));
+  el('calcWilaya').addEventListener('change', function() {
+    el('findProsBtn').href = this.value ? `/painters?wilaya=${encodeURIComponent(this.value)}` : '/painters';
+    calculate();
+  });
+  calculate();
+</script>
+
+<%- include('../partials/footer') %>

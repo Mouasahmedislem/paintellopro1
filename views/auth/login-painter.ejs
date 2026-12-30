@@ -1,0 +1,98 @@
+<%- include('../partials/header', { title: 'Painter Login - Paintello Pro' }) %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Painter Login</h2>
+                  <!-- 🔔 Flash Messages -->
+<% if (success && success.length) { %>
+  <% success.forEach(msg => { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i><%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>
+
+<% if (error && error.length) { %>
+  <% error.forEach(msg => { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-times-circle me-2"></i><%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>
+
+<% if (warning && warning.length) { %>
+  <% warning.forEach(msg => { %>
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-triangle me-2"></i><%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>
+
+<% if (info && info.length) { %>
+  <% info.forEach(msg => { %>
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+      <i class="fas fa-info-circle me-2"></i><%= msg %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% }) %>
+<% } %>
+<% if (typeof metaEventIdCompleteRegistration !== 'undefined' && metaEventIdCompleteRegistration) { %>
+<script>
+  // Fire CompleteRegistration on login page after successful registration
+  setTimeout(function() {
+    if (typeof fbq !== 'undefined') {
+      fbq('track', 'CompleteRegistration', {
+        content_name: 'Painter Professional Registration',
+        status: 'pending_verification',
+        value: 0,
+        currency: 'DZD'
+      }, {
+        eventID: '<%= metaEventIdCompleteRegistration %>'
+      });
+      console.log('✅ CompleteRegistration fired (browser) with ID:', '<%= metaEventIdCompleteRegistration %>');
+    }
+  }, 1500);
+</script>
+<% } %>
+                    <form action="/auth/login-painter" method="POST">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="mb-0">Don't have an account? 
+                                <a href="/auth/register-painter" class="text-decoration-none">Register as Painter</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(alert => {
+      const bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    });
+  }, 4000); // 4 seconds
+</script>
+
+<%- include('../partials/footer') %>

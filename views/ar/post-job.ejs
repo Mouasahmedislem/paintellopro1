@@ -1,0 +1,103 @@
+<%- include('../partials/header', {
+  title: 'انشر طلبك واحصل على 3 عروض أسعار مجانية | بينتيلو برو',
+  metaDescription: 'اشرح مشروع الصباغة مرة واحدة واحصل على أفضل 3 دهانين موثوقين في ولايتك في الجزائر مجاناً.'
+}) %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
+  .ar-pj { font-family: 'Tajawal', 'Cairo', sans-serif; direction: rtl; text-align: right; }
+  .pj-hero { background: linear-gradient(135deg, #1E3F5C 0%, #295797 55%, #1C84C1 100%); padding: 40px 0 68px; color: #fff; text-align: center; }
+  .pj-shell { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+  .pj-card { background: #fff; border-radius: 22px; padding: 32px; margin-top: -38px; margin-bottom: 56px; box-shadow: 0 16px 40px rgba(30,63,92,0.12); border: 1px solid #D7E2EE; }
+  .pj-card .form-label { font-weight: 700; color: #1E3F5C; font-size: 0.9rem; }
+  .pj-card .form-control, .pj-card .form-select { border-radius: 12px; border: 1.5px solid #D7E2EE; padding: 11px 14px; }
+  .btn-pj { background: linear-gradient(135deg, #295797, #1C84C1); color: #fff; border: none; border-radius: 50px; padding: 14px 30px; font-weight: 700; width: 100%; }
+</style>
+
+<div class="ar-pj">
+  <div class="pj-hero">
+    <div class="pj-shell">
+      <h1 class="fw-bold mb-2">انشر طلبك مرة واحدة — احصل على 3 عروض أسعار</h1>
+      <p class="mb-0 opacity-75">أدخل تفاصيل مشروعك وسيتم ربطك فوراً بأفضل الدهانين الموثوقين في ولايتك.</p>
+    </div>
+  </div>
+
+  <div class="pj-shell">
+    <div class="pj-card">
+      <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
+
+      <form action="/post-job" method="POST">
+        <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-paint-roller ms-2 text-primary"></i>تفاصيل المشروع</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="wilaya" class="form-label">الولاية *</label>
+            <select id="wilaya" name="wilaya" class="form-select" required>
+              <option value="">اختر الولاية</option>
+              <% wilayas.forEach(w => { %>
+                <option value="<%= w.name %>" <%= prefill.wilaya === w.name ? 'selected' : '' %>><%= w.number %> - <%= w.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="serviceType" class="form-label">نوع الخدمة *</label>
+            <select id="serviceType" name="serviceType" class="form-select" required>
+              <option value="interior">دهان داخلي</option>
+              <option value="exterior">دهان خارجي / واجهات</option>
+              <option value="residential">شقة أو منزل كامل</option>
+              <option value="commercial">محل / مكتب / مشروع تجاري</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="area" class="form-label">المساحة التقريبية (م²) *</label>
+            <input type="number" id="area" name="area" class="form-control" min="1" required value="<%= prefill.area || '' %>" placeholder="مثال: 80">
+          </div>
+          <div class="col-md-4">
+            <label for="hasPaint" class="form-label">هل لديك الصباغة؟</label>
+            <select id="hasPaint" name="hasPaint" class="form-select">
+              <option value="unsure">غير متأكد بعد</option>
+              <option value="no">لا، أحتاج نصيحة / صباغة</option>
+              <option value="yes">نعم، اشتريتها بالفعل</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="preferredDate" class="form-label">تاريخ البدء المفضل</label>
+            <input type="date" id="preferredDate" name="preferredDate" class="form-control" min="<%= new Date().toISOString().split('T')[0] %>">
+          </div>
+          <div class="col-12">
+            <label for="description" class="form-label">وصف مختصر للمشروع *</label>
+            <textarea id="description" name="description" class="form-control" rows="3" required placeholder="عدد الغرف، حالة الجدران، رطوبة أو تشققات، الألوان المطلوبة..."></textarea>
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-user ms-2 text-primary"></i>معلومات التواصل</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="clientName" class="form-label">الاسم الكامل *</label>
+            <input type="text" id="clientName" name="clientName" class="form-control" required placeholder="الاسم">
+          </div>
+          <div class="col-md-6">
+            <label for="clientPhone" class="form-label">رقم الهاتف (واتساب) *</label>
+            <input type="tel" id="clientPhone" name="clientPhone" class="form-control" required placeholder="0551234567">
+          </div>
+          <div class="col-md-6">
+            <label for="clientEmail" class="form-label">البريد الإلكتروني (اختياري)</label>
+            <input type="email" id="clientEmail" name="clientEmail" class="form-control" placeholder="name@example.com">
+          </div>
+          <div class="col-md-6">
+            <label for="address" class="form-label">البلدية / الحي</label>
+            <input type="text" id="address" name="address" class="form-control" placeholder="مثال: حيدرة، باب الزوار...">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-pj">
+          <i class="fas fa-bolt ms-2"></i>اعرض أفضل الدهانين الموثوقين الآن
+        </button>
+        <p class="text-center text-muted small mt-3 mb-0">
+          مجاني 100% · بدون أي التزام · لست متأكداً من المساحة؟ جرّب <a href="/ar/calculator" class="fw-semibold text-decoration-none">حاسبة الصباغة</a>.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

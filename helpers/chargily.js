@@ -1,0 +1,24 @@
+const { ChargilyClient } = require('@chargily/chargily-pay');
+
+const client = new ChargilyClient({
+  api_key: process.env.CHARGILY_SECRET_KEY,
+  mode: process.env.CHARGILY_MODE === 'test' ? 'test' : 'live',
+});
+
+async function createPayment({ amount, currency = 'dzd', success_url, failure_url, metadata }) {
+  const checkout = await client.createCheckout({
+    amount: Math.round(amount), // Note: V2 expects exact Dinars (e.g. 1500 for 1500 DA)
+    currency,
+    success_url,
+    failure_url,
+    metadata,
+  });
+  return checkout;
+}
+
+async function verifyPayment(checkoutId) {
+  const checkout = await client.getCheckout(checkoutId);
+  return checkout;
+}
+
+module.exports = { createPayment, verifyPayment };

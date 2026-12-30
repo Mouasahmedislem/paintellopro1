@@ -1,0 +1,457 @@
+<%- include('../partials/header', { title: title }) %>
+
+<style>
+  .quote-hero {
+    background: linear-gradient(135deg, #1E3F5C 0%, #295797 55%, #1C84C1 100%);
+    padding: 36px 0 64px;
+    color: #fff;
+  }
+  .quote-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .quote-breadcrumb {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 10px;
+  }
+  .quote-breadcrumb a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .quote-hero h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .quote-hero p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1rem;
+  }
+
+  .quote-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 28px;
+    margin-top: -36px;
+    margin-bottom: 60px;
+    align-items: start;
+  }
+  @media (max-width: 991px) {
+    .quote-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .quote-card, .estimate-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(30, 63, 92, 0.1);
+    border: 1px solid #D7E2EE;
+    padding: 28px 30px;
+  }
+  @media (max-width: 575px) {
+    .quote-card, .estimate-card { padding: 20px; }
+  }
+  .estimate-card {
+    position: sticky;
+    top: 24px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #1E3F5C;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .section-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #295797;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quote-card .form-label {
+    font-weight: 600;
+    color: #1E3F5C;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .quote-card .form-control,
+  .quote-card .form-select {
+    border-radius: 12px;
+    border: 1.5px solid #D7E2EE;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+  }
+  .quote-card .form-control:focus,
+  .quote-card .form-select:focus {
+    border-color: #1C84C1;
+    box-shadow: 0 0 0 3px rgba(28, 132, 193, 0.14);
+  }
+
+  /* Clickable service type cards */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .service-grid { grid-template-columns: 1fr; }
+  }
+  .service-option {
+    border: 1.5px solid #D7E2EE;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    background: #F8FAFC;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .service-option input { display: none; }
+  .service-option i {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #E8EEF6;
+    color: #295797;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .service-option strong {
+    display: block;
+    font-size: 0.92rem;
+    color: #1E3F5C;
+  }
+  .service-option small {
+    font-size: 0.76rem;
+    color: #64748B;
+  }
+  .service-option.active {
+    border-color: #295797;
+    background: rgba(41, 87, 151, 0.06);
+    box-shadow: 0 4px 12px rgba(41, 87, 151, 0.1);
+  }
+  .service-option.active i {
+    background: #295797;
+    color: #fff;
+  }
+
+  .btn-submit-quote {
+    width: 100%;
+    background: linear-gradient(135deg, #295797, #1C84C1);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-submit-quote:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(41, 87, 151, 0.26);
+    color: #fff;
+  }
+
+  /* Summary / Estimate Sidebar */
+  .painter-mini {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .painter-mini img,
+  .painter-mini-fallback {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #295797;
+  }
+  .painter-mini-fallback {
+    background: #295797;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+  .verified-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #E0F2FE;
+    color: #0369A1;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .estimate-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: #475569;
+    margin-bottom: 10px;
+  }
+  .estimate-total-box {
+    background: #F0F6FC;
+    border: 1px solid #D1E3F5;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 14px 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .estimate-total-box span {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1E3F5C;
+  }
+  .estimate-total-box strong {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #295797;
+  }
+  .trust-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: #475569;
+  }
+  .trust-list i {
+    color: #10B981;
+    margin-right: 8px;
+  }
+</style>
+
+<!-- Hero Header -->
+<div class="quote-hero">
+  <div class="quote-shell">
+    <div class="quote-breadcrumb">
+      <a href="/painters">Find Painters</a> /
+      <a href="/painters/<%= painter._id %>"><%= painter.name %></a> /
+      <span>Request Quote</span>
+    </div>
+    <h1>Get a Free Quote from <%= painter.name %></h1>
+    <p>No upfront payment required. Share your project details and receive a direct response within 24 hours.</p>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="quote-shell">
+  <div class="quote-grid">
+    <!-- Left: Quote Request Form -->
+    <div class="quote-card">
+      <form action="/painters/<%= painter._id %>/order" method="POST" id="guestQuoteForm">
+        <!-- Step 1: Project Details -->
+        <div class="section-heading">
+          <span class="section-num">1</span>
+          <span>Project Details</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Service Type *</label>
+          <div class="service-grid">
+            <label class="service-option active">
+              <input type="radio" name="serviceType" value="interior" checked>
+              <i class="fas fa-couch"></i>
+              <div><strong>Interior</strong><small>Rooms, walls, ceilings</small></div>
+            </label>
+            <label class="service-option">
+              <input type="radio" name="serviceType" value="exterior">
+              <i class="fas fa-building"></i>
+              <div><strong>Exterior</strong><small>Facades & weather coats</small></div>
+            </label>
+            <label class="service-option">
+              <input type="radio" name="serviceType" value="residential">
+              <i class="fas fa-home"></i>
+              <div><strong>Residential</strong><small>Full house or apartment</small></div>
+            </label>
+            <label class="service-option">
+              <input type="radio" name="serviceType" value="commercial">
+              <i class="fas fa-store"></i>
+              <div><strong>Commercial</strong><small>Shops, offices, halls</small></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label for="roomSize" class="form-label">Estimated Area (m²) *</label>
+            <input type="number" class="form-control" id="roomSize" name="roomSize" required min="1" placeholder="e.g., 60">
+          </div>
+          <div class="col-md-4">
+            <label for="budget" class="form-label">Budget (DZD)</label>
+            <input type="number" class="form-control" id="budget" name="budget" min="0" placeholder="Auto-calculated">
+          </div>
+          <div class="col-md-4">
+            <label for="preferredDate" class="form-label">Preferred Start Date</label>
+            <input type="date" class="form-control" id="preferredDate" name="preferredDate" min="<%= new Date().toISOString().split('T')[0] %>">
+          </div>
+          <div class="col-12">
+            <label for="description" class="form-label">Project Description *</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required placeholder="Number of rooms, wall condition, colors, or special finishes..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 2: Your Contact Info -->
+        <div class="section-heading">
+          <span class="section-num">2</span>
+          <span>Your Contact & Location</span>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="clientName" class="form-label">Full Name *</label>
+            <input type="text" class="form-control" id="clientName" name="clientName" required placeholder="Your full name">
+          </div>
+          <div class="col-md-6">
+            <label for="clientPhone" class="form-label">Phone Number (WhatsApp) *</label>
+            <input type="tel" class="form-control" id="clientPhone" name="clientPhone" required placeholder="0551234567">
+          </div>
+          <div class="col-md-6">
+            <label for="clientEmail" class="form-label">Email Address *</label>
+            <input type="email" class="form-control" id="clientEmail" name="clientEmail" required placeholder="your@email.com">
+          </div>
+          <div class="col-md-6">
+            <label for="wilaya" class="form-label">Wilaya *</label>
+            <select class="form-select" id="wilaya" name="wilaya" required>
+              <option value="">Select Wilaya</option>
+              <% wilayas.forEach(w => { %>
+                <option value="<%= w.name %>" <%= painter.location?.wilaya === w.name ? 'selected' : '' %>><%= w.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="address" class="form-label">Full Address / Commune *</label>
+            <input type="text" class="form-control" id="address" name="address" required placeholder="Commune, neighborhood, street...">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit-quote">
+          <i class="fas fa-paper-plane"></i>
+          <span>Send Free Quote Request</span>
+        </button>
+        <p class="text-center text-muted small mt-3 mb-0">
+          By submitting, you agree to our <a href="/terms" class="text-decoration-none">Terms</a> &
+          <a href="/privacy" class="text-decoration-none">Privacy Policy</a>.
+        </p>
+      </form>
+    </div>
+
+    <!-- Right: Sticky Summary & Trust Card -->
+    <aside class="estimate-card">
+      <div class="painter-mini">
+        <% if (painter.profilePicture && painter.profilePicture.url) { %>
+          <img src="<%= painter.profilePicture.url %>" alt="<%= painter.name %>">
+        <% } else { %>
+          <div class="painter-mini-fallback"><i class="fas fa-brush"></i></div>
+        <% } %>
+        <div>
+          <div class="fw-bold text-dark d-flex align-items-center flex-wrap">
+            <%= painter.name %>
+            <% if (painter.verification?.status === 'verified') { %>
+              <span class="verified-pill"><i class="fas fa-check-circle"></i> Verified</span>
+            <% } %>
+          </div>
+          <div class="small text-muted mt-1">
+            <i class="fas fa-map-marker-alt me-1"></i><%= painter.location?.wilaya || 'Algeria' %>
+          </div>
+          <div class="small text-muted">
+            <i class="fas fa-star text-warning me-1"></i><%= (painter.rating || 0).toFixed(1) %>
+            · <%= painter.experience || 0 %> yrs exp
+          </div>
+        </div>
+      </div>
+
+      <h6 class="fw-bold text-dark mb-3">Live Estimate</h6>
+      <div class="estimate-row">
+        <span>Rate per m²</span>
+        <strong><%= painter.pricePerSqm || 0 %> DZD</strong>
+      </div>
+      <div class="estimate-row">
+        <span>Project area</span>
+        <strong><span id="estimatedSize">0</span> m²</strong>
+      </div>
+      <div class="estimate-total-box">
+        <span>Estimated Total</span>
+        <strong id="estimatedCost">0 DZD</strong>
+      </div>
+
+      <ul class="trust-list">
+        <li><i class="fas fa-check-circle"></i> Free, no-obligation quote request</li>
+        <li><i class="fas fa-check-circle"></i> ID-verified professional painter</li>
+        <li><i class="fas fa-check-circle"></i> Pay nothing online today</li>
+        <li><i class="fas fa-check-circle"></i> Direct follow-up within 24 hours</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const pricePerSqm = <%= painter.pricePerSqm || 0 %>;
+  const roomSizeInput = document.getElementById('roomSize');
+  const budgetInput = document.getElementById('budget');
+  const estSizeEl = document.getElementById('estimatedSize');
+  const estCostEl = document.getElementById('estimatedCost');
+  let budgetManuallyEdited = false;
+
+  budgetInput.addEventListener('input', () => {
+    budgetManuallyEdited = budgetInput.value.trim() !== '';
+  });
+
+  roomSizeInput.addEventListener('input', function() {
+    const size = Math.max(0, parseInt(this.value, 10) || 0);
+    const estimatedCost = size * pricePerSqm;
+    estSizeEl.textContent = size;
+    estCostEl.textContent = estimatedCost.toLocaleString() + ' DZD';
+    if (!budgetManuallyEdited && size > 0) {
+      budgetInput.value = estimatedCost;
+    }
+  });
+
+  // Clickable service cards
+  document.querySelectorAll('.service-option').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.service-option').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      const radio = card.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

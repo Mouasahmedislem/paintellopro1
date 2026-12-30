@@ -1,0 +1,62 @@
+<%- include('../partials/header', { title: 'Your Matched Painters - Paintello Pro' }) %>
+
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
+         style="width:68px;height:68px;background:#ECFDF5;color:#10B981;font-size:2rem;">
+      <i class="fas fa-check"></i>
+    </div>
+    <h1 class="fw-bold mb-2" style="color:#1E3F5C;">Your Job Request Is Live!</h1>
+    <p class="text-muted mb-0">
+      We saved your <strong><%= job.area %> m² <%= job.serviceType %></strong> project in <strong><%= job.wilaya %></strong>.
+      <% if (matchedPainters.length) { %>
+        Here are your top <strong><%= matchedPainters.length %></strong> verified matches — reach out directly or wait for our team's follow-up.
+      <% } else { %>
+        We are reviewing painters available near <strong><%= job.wilaya %></strong> and will contact you shortly on <strong><%= job.clientPhone %></strong>.
+      <% } %>
+    </p>
+  </div>
+
+  <% if (matchedPainters.length) { %>
+    <div class="row g-4 justify-content-center mb-5">
+      <% matchedPainters.forEach(p => { %>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-4">
+            <% if (p.profilePicture?.url) { %>
+              <img src="<%= p.profilePicture.url %>" alt="<%= p.name %>" class="rounded-circle mx-auto mb-3" style="width:86px;height:86px;object-fit:cover;border:3px solid #295797;">
+            <% } else { %>
+              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center text-white" style="width:86px;height:86px;background:#295797;font-size:1.8rem;">
+                <i class="fas fa-brush"></i>
+              </div>
+            <% } %>
+            <h5 class="fw-bold mb-1">
+              <%= p.name %>
+              <i class="fas fa-check-circle text-primary small ms-1" title="ID Verified"></i>
+            </h5>
+            <div class="small text-muted mb-2">
+              <i class="fas fa-map-marker-alt me-1"></i><%= p.location?.wilaya || job.wilaya %> ·
+              <i class="fas fa-star text-warning me-1"></i><%= (p.rating || 0).toFixed(1) %>
+            </div>
+            <div class="fw-bold mb-3" style="color:#295797;">
+              <%= p.pricePerSqm || 0 %> DA/m²
+              <% if (p.pricePerSqm && job.area) { %>
+                <div class="small text-muted fw-normal">Est. <%= (p.pricePerSqm * job.area).toLocaleString() %> DZD</div>
+              <% } %>
+            </div>
+            <div class="d-grid gap-2 mt-auto">
+              <a href="/painters/<%= p._id %>/order" class="btn btn-primary rounded-pill fw-bold" style="background:#295797;border:none;">Request Quote</a>
+              <a href="/painters/<%= p._id %>" class="btn btn-outline-secondary rounded-pill btn-sm">View Profile</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="text-center">
+    <a href="/painters" class="btn btn-outline-primary rounded-pill px-4 me-2">Browse All Painters</a>
+    <a href="/calculator" class="btn btn-outline-secondary rounded-pill px-4">Open Paint Calculator</a>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
