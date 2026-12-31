@@ -45,7 +45,7 @@
   .cost-highlight { background: linear-gradient(135deg, #295797, #1C84C1); color: #fff; border-radius: 16px; padding: 18px 20px; margin: 18px 0; }
 </style>
 
-<div class="ar-calc-wrap">
+<main id="main-content" class="ar-calc-wrap">
   <div class="calc-hero">
     <div class="calc-shell">
       <span class="badge rounded-pill mb-2" style="background:rgba(255,215,0,0.2);color:#FFD700;">
@@ -142,7 +142,7 @@
         </div>
       </div>
 
-      <aside class="result-card">
+      <aside class="result-card" aria-live="polite" aria-label="النتيجة التقديرية">
         <h5 class="fw-bold mb-3" style="color:#1E3F5C;">النتيجة التقديرية</h5>
         <div class="row g-2 mb-3">
           <div class="col-6"><div class="metric-box"><strong id="outArea">0 م²</strong><span>المساحة القابلة للطلاء</span></div></div>
@@ -175,7 +175,7 @@
           <% products.forEach(p => { %>
             <div class="col-6 col-md-3">
               <div class="card border shadow-sm rounded-4 h-100 overflow-hidden">
-                <img src="<%= p.images?.[0] || p.image || '/images/default-product.png' %>" alt="<%= p.name %>" style="width:100%;height:140px;object-fit:cover;">
+                <img src="<%= p.images?.[0] || p.image || '/images/default-product.png' %>" alt="<%= p.name %>" loading="lazy" style="width:100%;height:140px;object-fit:cover;">
                 <div class="p-3">
                   <div class="fw-bold small text-truncate"><%= p.name %></div>
                   <div class="fw-bold text-primary my-1"><%= (p.price || 0).toLocaleString('ar-DZ') %> دج</div>
@@ -188,7 +188,7 @@
       </section>
     <% } %>
   </div>
-</div>
+</main>
 
 <script>
   const ids = ['length','width','height','doors','windows','rooms','coats','coverage','includeCeiling','includePrimer','laborRate'];

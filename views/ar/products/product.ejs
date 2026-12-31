@@ -380,6 +380,9 @@
       if(typeof fbq!=='undefined' && eid){
         fbq('track','ViewContent',{ content_name:pname, content_ids:[pid], content_type:'product', value:pprice, currency:'DZD', contents:[{id:pid, quantity:1, item_price:pprice}] },{eventID:eid});
       }
+      // GA4/Ads remarketing via GTM
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'view_item', ecommerce: { currency: 'DZD', value: pprice, items: [{ item_id: pid, item_name: pname, price: pprice, quantity: 1 }] } });
     }catch(e){ console.warn('fbq error', e); }
   },2000);
 
@@ -398,6 +401,8 @@
         if(typeof fbq!=='undefined' && eid){
           fbq('track','AddToCart',{ content_name:pname, content_ids:[pid], content_type:'product', value:pprice*qty, currency:'DZD', contents:[{id:pid, quantity:qty, item_price:pprice}] },{eventID:eid});
         }
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'add_to_cart', ecommerce: { currency: 'DZD', value: pprice * qty, items: [{ item_id: pid, item_name: pname, price: pprice, quantity: qty }] } });
         setTimeout(()=>{ window.location.href='/products/add-to-cart/'+pid+'?qty='+qty+'&eventId='+encodeURIComponent(eid); },150);
       }catch(err){ console.error(err); window.location.href='/products/add-to-cart/<%= product._id %>'; }
     });

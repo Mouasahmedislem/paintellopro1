@@ -5,6 +5,11 @@
   const profileAvgRating = profileReviewCount
     ? (profileReviews.reduce((s, r) => s + (r.rating || 0), 0) / profileReviewCount).toFixed(1)
     : (painter.rating || 0).toFixed(1);
+  // wa.me requires international format without '+' (e.g. 21355... for DZ local 055...)
+  const whatsappDigits = String(painter.phone || '').replace(/\D/g, '');
+  const whatsappNumber = whatsappDigits.startsWith('0')
+    ? '213' + whatsappDigits.slice(1)
+    : (whatsappDigits.length === 9 ? '213' + whatsappDigits : whatsappDigits);
 %>
 <script type="application/ld+json">
 {
@@ -483,8 +488,11 @@ body {
     position: absolute;
     top: 20px;
     right: 40px;
+    background: none;
+    border: none;
     color: white;
     font-size: 40px;
+    line-height: 1;
     cursor: pointer;
     transition: transform 0.3s ease;
     z-index: 10;
@@ -591,6 +599,15 @@ body {
 }
 </style>
 
+<main id="main-content">
+<nav aria-label="Breadcrumb" class="container pt-3">
+  <ol class="breadcrumb mb-0 small">
+    <li class="breadcrumb-item"><a href="/">Home</a></li>
+    <li class="breadcrumb-item"><a href="/painters">Painters</a></li>
+    <% if (painter.location?.wilaya) { %><li class="breadcrumb-item"><a href="/painters/wilaya/<%= String(painter.location.wilaya).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') %>"><%= painter.location.wilaya %></a></li><% } %>
+    <li class="breadcrumb-item active" aria-current="page"><%= painter.name %></li>
+  </ol>
+</nav>
 <!-- Profile Header -->
 <div class="profile-header-modern">
     <div class="profile-container">
@@ -598,10 +615,9 @@ body {
             <!-- Avatar -->
             <div class="avatar-modern">
                 <% if (painter.profilePicture && painter.profilePicture.url) { %>
-                    <img src="<%= painter.profilePicture.url %>" alt="<%= painter.name %>" 
-                         onclick="openLightboxAt(0)">
+                    <img src="<%= painter.profilePicture.url %>" alt="<%= painter.name %> profile photo">
                 <% } else { %>
-                    <img src="https://via.placeholder.com/300x300?text=Painter" alt="No profile">
+                    <img src="https://placehold.co/300x300/295797/white?text=P" alt="No profile photo for <%= painter.name %>">
                 <% } %>
             </div>
             
@@ -623,14 +639,14 @@ body {
                 </div>
                 
                 <div class="bio-modern">
-                    <div class="name-modern">
+                    <h1 class="name-modern">
                         <%= painter.name %>
                         <% if (painter.verification && painter.verification.status === 'verified') { %>
                             <span class="verified-badge" style="background: var(--accent-blue); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem;">
-                                <i class="fas fa-check-circle"></i> Verified
+                                <i class="fas fa-check-circle" aria-hidden="true"></i> Verified
                             </span>
                         <% } %>
-                    </div>
+                    </h1>
                     
                     <div class="location-modern">
                         <i class="fas fa-map-marker-alt"></i>
@@ -654,12 +670,17 @@ body {
                 </div>
                 
                 <div class="action-buttons">
-                    <a href="/painters/<%= painter._id %>/order" class="btn-action btn-book">
-                        <i class="fas fa-file-invoice-dollar"></i> Get Free Quote
+                    <a href="/painters/<%= painter._id %>/order" class="btn-action btn-book" onclick="pushPainterEvent('quote_click')">
+                        <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Get Free Quote
                     </a>
-                    <button class="btn-action btn-message" onclick="contactWhatsApp()">
-                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    <button type="button" class="btn-action btn-message" onclick="sharePainterProfile()">
+                        <i class="fas fa-share-alt" aria-hidden="true"></i> Share
                     </button>
+                    <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
+                    <button type="button" class="btn-action btn-message" onclick="contactWhatsApp()">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
+                    </button>
+                    <% } %>
                 </div>
                 <div style="margin-top:12px; font-size:0.82rem; color:var(--text-gray); display:flex; gap:14px; flex-wrap:wrap;">
                     <span><i class="fas fa-shield-alt" style="color:#10B981;"></i> ID-Verified Pro</span>
@@ -673,17 +694,17 @@ body {
 
 <!-- Tabs -->
 <div class="tabs-modern">
-    <div class="tabs-container">
-        <button class="tab active" data-tab="posts">
-            <i class="fas fa-th"></i>
+    <div class="tabs-container" role="tablist" aria-label="Painter profile sections">
+        <button type="button" class="tab active" data-tab="posts" role="tab" aria-selected="true" aria-controls="posts-view">
+            <i class="fas fa-th" aria-hidden="true"></i>
             <span>POSTS</span>
         </button>
-        <button class="tab" data-tab="reviews">
-            <i class="fas fa-star"></i>
+        <button type="button" class="tab" data-tab="reviews" role="tab" aria-selected="false" aria-controls="reviews-tab">
+            <i class="fas fa-star" aria-hidden="true"></i>
             <span>REVIEWS</span>
         </button>
-        <button class="tab" data-tab="about">
-            <i class="fas fa-info-circle"></i>
+        <button type="button" class="tab" data-tab="about" role="tab" aria-selected="false" aria-controls="about-tab">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
             <span>ABOUT</span>
         </button>
     </div>
@@ -712,8 +733,8 @@ body {
             </div>
         <% } else { %>
             <% allImageUrls.forEach((url, index) => { %>
-                <div class="portfolio-item" onclick="openLightboxAt(<%= index %>)">
-                    <img src="<%= url %>" alt="Project" loading="lazy">
+                <div class="portfolio-item" tabindex="0" role="button" aria-label="View photo <%= index + 1 %> by <%= painter.name %>" onclick="openLightboxAt(<%= index %>)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightboxAt(<%= index %>)}">
+                    <img src="<%= url %>" alt="Painting project by <%= painter.name %>" loading="lazy">
                     <div class="portfolio-overlay">
                         <div class="overlay-stats">
                             <span><i class="fas fa-expand"></i> View Photo</span>
@@ -734,10 +755,12 @@ body {
         <form action="/painters/<%= painter._id %>/reviews" method="POST">
             <div class="row g-2 mb-2">
                 <div class="col-md-5">
-                    <input type="text" name="clientName" class="form-control rounded-3" placeholder="Your name *" required>
+                    <label for="reviewClientName" class="visually-hidden">Your name</label>
+                    <input type="text" id="reviewClientName" name="clientName" class="form-control rounded-3" placeholder="Your name *" maxlength="80" autocomplete="name" required>
                 </div>
                 <div class="col-md-3">
-                    <select name="rating" class="form-select rounded-3" required>
+                    <label for="reviewRating" class="visually-hidden">Rating</label>
+                    <select id="reviewRating" name="rating" class="form-select rounded-3" required>
                         <option value="5">5 ★ Excellent</option>
                         <option value="4">4 ★ Very Good</option>
                         <option value="3">3 ★ Good</option>
@@ -751,7 +774,8 @@ body {
                     </button>
                 </div>
             </div>
-            <textarea name="comment" class="form-control rounded-3 mt-2" rows="2" placeholder="Share your experience (finish quality, cleanliness, punctuality)..." required></textarea>
+            <label for="reviewComment" class="visually-hidden">Your review</label>
+            <textarea id="reviewComment" name="comment" class="form-control rounded-3 mt-2" rows="2" maxlength="1000" placeholder="Share your experience (finish quality, cleanliness, punctuality)..." required></textarea>
         </form>
     </div>
 
@@ -778,7 +802,7 @@ body {
                         <div class="review-date"><%= new Date(review.createdAt).toLocaleDateString() %></div>
                     </div>
                 </div>
-                <div class="review-stars">
+                <div class="review-stars" role="img" aria-label="Rated <%= review.rating %> out of 5 stars">
                     <% for(let i = 1; i <= 5; i++) { %>
                         <i class="fas fa-star <%= i <= review.rating ? 'text-warning' : 'text-muted' %>"></i>
                     <% } %>
@@ -815,28 +839,42 @@ body {
         <div class="about-title" style="margin-top: 30px;">
             <i class="fas fa-clock"></i> Availability
         </div>
-        <p><%= painter.availability === 'available' ? '✅ Available for new projects' : '⏰ Currently booked, but accepting future projects' %></p>
+        <p><%= painter.availability === 'available' ? 'Available for new projects' : 'Currently booked, but accepting future projects' %></p>
         
         <div class="about-title" style="margin-top: 30px;">
             <i class="fas fa-phone"></i> Contact Info
         </div>
+        <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
         <p>
-            <i class="fab fa-whatsapp"></i> WhatsApp: 
-            <a href="https://wa.me/<%= painter.phone || '213XXXXXXXX' %>" target="_blank">
-                <%= painter.phone || 'Click to reveal number' %>
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp:
+            <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" rel="noopener">
+                <%= painter.phone %>
             </a>
         </p>
+        <% } else { %>
+        <p>Contact <%= painter.name %> via the <a href="/painters/<%= painter._id %>/order">free quote form</a>.</p>
+        <% } %>
     </div>
 </div>
 
+</main>
+
+<!-- Sticky mobile CTA (conversion) -->
+<div class="pp-sticky-cta" aria-label="Contact painter">
+    <a href="/painters/<%= painter._id %>/order" class="pp-cta-quote" onclick="pushPainterEvent('quote_click_sticky')"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Get Free Quote</a>
+    <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
+    <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" rel="noopener" class="pp-cta-wa" onclick="pushPainterEvent('whatsapp_click_sticky')"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+    <% } %>
+</div>
+
 <!-- LIGHTBOX MODAL -->
-<div id="lightboxOverlay" role="dialog" aria-hidden="true">
+<div id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Project photo viewer" aria-hidden="true">
     <div id="lightboxBox">
-        <img id="lightboxImg" src="" alt="Zoomed">
-        <div class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</div>
+        <img id="lightboxImg" src="" alt="Enlarged painting project photo">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
         <div class="lightbox-nav">
-            <button onclick="prevLightbox()" title="Previous">❮</button>
-            <button onclick="nextLightbox()" title="Next">❯</button>
+            <button type="button" onclick="prevLightbox()" aria-label="Previous photo">&#10094;</button>
+            <button type="button" onclick="nextLightbox()" aria-label="Next photo">&#10095;</button>
         </div>
         <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
     </div>
@@ -852,12 +890,16 @@ function openLightboxAt(index) {
     if (!imageUrls.length) return;
     currentIndex = ((index % imageUrls.length) + imageUrls.length) % imageUrls.length;
     updateLightboxImage();
-    document.getElementById('lightboxOverlay').classList.add('active');
+    const overlay = document.getElementById('lightboxOverlay');
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 }
 
 function closeLightbox() {
-    document.getElementById('lightboxOverlay').classList.remove('active');
+    const overlay = document.getElementById('lightboxOverlay');
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     resetZoom();
 }
@@ -962,8 +1004,9 @@ document.getElementById('lightboxOverlay').addEventListener('click', function(e)
 document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', function() {
         const tabId = this.dataset.tab;
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
         this.classList.add('active');
+        this.setAttribute('aria-selected', 'true');
         
         document.getElementById('posts-view').style.display = tabId === 'posts' ? 'block' : 'none';
         document.getElementById('reviews-tab').style.display = tabId === 'reviews' ? 'block' : 'none';
@@ -972,9 +1015,21 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 // ===== ACTIONS =====
+function pushPainterEvent(eventName) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: eventName, painter_id: '<%= painter._id %>', painter_name: <%- JSON.stringify(painter.name) %>, painter_wilaya: <%- JSON.stringify(painter.location?.wilaya || '') %> });
+}
+
+function sharePainterProfile() {
+    const shareData = { title: '<%= painter.name %> — Paintello Pro', text: 'Check out painter <%= painter.name %> (<%= painter.location?.wilaya || 'Algeria' %>) on Paintello Pro', url: window.location.href };
+    if (navigator.share) { navigator.share(shareData).catch(function(){}); }
+    else { window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank'); }
+}
+
 function contactWhatsApp() {
-    const phone = '<%= painter.phone || "213555000000" %>';
-    const text = encodeURIComponent('Hello <%= painter.name %>! I found you on Paintello and I\'m interested in your painting services.');
+    pushPainterEvent('whatsapp_click');
+    const phone = '<%= whatsappNumber %>';
+    const text = encodeURIComponent('Hello <%= painter.name %>! I found you on Paintello Pro and I\'m interested in your painting services.');
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
 }
 

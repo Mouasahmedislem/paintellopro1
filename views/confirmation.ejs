@@ -332,6 +332,13 @@
     var method = '<%= paymentMethod %>';
     var eventName = '<%= eventName %>';
     var id = '<%= eventId %>';
+    // Refresh guard: Meta does not dedupe browser/browser duplicates,
+    // so fire this order's conversion event only once per browser session.
+    var ppFiredKey = 'pp_fired_' + id;
+    var ppAlreadyFired = false;
+    try { ppAlreadyFired = !!window.sessionStorage.getItem(ppFiredKey); } catch (e) {}
+    if (!ppAlreadyFired) {
+    try { window.sessionStorage.setItem(ppFiredKey, '1'); } catch (e) {}
 
     <% if (paymentMethod === 'chargily') { %>
       fbq('track', 'Purchase', {
@@ -348,10 +355,16 @@
         eventID: id
       });
     <% } else { %>
-      fbq('track', 'InitiateCheckout', {}, {
+      // COD order submitted server-side as Lead with this same eventID.
+      fbq('track', 'Lead', {
+        value: <%= totalPrice %>,
+        currency: 'DZD',
+        content_type: 'product'
+      }, {
         eventID: id
       });
     <% } %>
+    }
   }
 </script>
 <% } %>

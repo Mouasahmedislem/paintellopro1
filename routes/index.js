@@ -3,6 +3,7 @@ const router = express.Router();
 const Product = require('../models/Product');
 const Painter = require('../models/Painter');
 const Order = require('../models/Order'); // make sure this is imported if used
+const Review = require('../models/Review');
 const bcrypt = require('bcrypt');
 const sendMetaCAPIEvent = require('../services/metaCapi');
 const getCleanUserData = require('../utils/userData');
@@ -24,6 +25,40 @@ function generateEventId() {
     const r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
     return v.toString(16);
   });
+}
+// Real homepage stats from the database (replaces hardcoded marketing numbers)
+async function getHomeStats() {
+  const empty = { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} };
+  try {
+    const verified = { 'verification.status': 'verified', isActive: true };
+    const [totals, wilayaAgg, ratingAgg] = await Promise.all([
+      Painter.aggregate([
+        { $match: verified },
+        { $group: { _id: null, totalPainters: { $sum: 1 }, completedJobs: { $sum: { $ifNull: ['$completedJobs', 0] } } } }
+      ]),
+      Painter.aggregate([
+        { $match: { ...verified, 'location.wilaya': { $nin: [null, ''] } } },
+        { $group: { _id: '$location.wilaya', count: { $sum: 1 } } },
+        { $sort: { count: -1 } }
+      ]),
+      Painter.aggregate([
+        { $match: { 'verification.status': 'verified', rating: { $gt: 0 } } },
+        { $group: { _id: null, avgRating: { $avg: '$rating' } } }
+      ])
+    ]);
+    const wilayaCounts = {};
+    wilayaAgg.forEach(w => { wilayaCounts[w._id] = w.count; });
+    return {
+      totalPainters: totals[0]?.totalPainters || 0,
+      completedJobs: totals[0]?.completedJobs || 0,
+      wilayasCovered: wilayaAgg.length,
+      avgRating: ratingAgg[0]?.avgRating ? Math.round(ratingAgg[0].avgRating * 10) / 10 : 0,
+      wilayaCounts
+    };
+  } catch (err) {
+    console.error('getHomeStats error:', err.message);
+    return empty;
+  }
 }
 // Add to Cart – from product page "Buy Now" button
 router.get('/products/add-to-cart/:id', async (req, res) => {
@@ -111,6 +146,17 @@ router.get('/', async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(8);
 
+    const stats = await getHomeStats();
+
+    const reviewAgg = featuredPainters.length
+      ? await Review.aggregate([
+          { $match: { painter: { $in: featuredPainters.map(p => p._id) }, status: 'published' } },
+          { $group: { _id: '$painter', count: { $sum: 1 } } }
+        ])
+      : [];
+    const reviewCounts = {};
+    reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
+
     const userData = getCleanUserData(req);
     const pageViewId = generateEventId();
 
@@ -128,6 +174,8 @@ router.get('/', async (req, res) => {
       title: 'Paintello Pro - Find Professional Painters in Algeria',
       featuredPainters,
       featuredProducts,
+      stats,
+      reviewCounts,
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,
@@ -139,6 +187,7 @@ router.get('/', async (req, res) => {
       title: 'Paintello Pro - Find Professional Painters in Algeria',
       featuredPainters: [],
       featuredProducts: [],
+      stats: { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} },
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,
@@ -162,6 +211,17 @@ router.get('/ar', async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(8);
 
+    const stats = await getHomeStats();
+
+    const reviewAgg = featuredPainters.length
+      ? await Review.aggregate([
+          { $match: { painter: { $in: featuredPainters.map(p => p._id) }, status: 'published' } },
+          { $group: { _id: '$painter', count: { $sum: 1 } } }
+        ])
+      : [];
+    const reviewCounts = {};
+    reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
+
     const userData = getCleanUserData(req);
     const pageViewId = generateEventId();
 
@@ -179,6 +239,8 @@ router.get('/ar', async (req, res) => {
       title: 'بينتيلو برو - منصة الدهانين المحترفين في الجزائر',
       featuredPainters,
       featuredProducts,
+      stats,
+      reviewCounts,
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,
@@ -190,6 +252,7 @@ router.get('/ar', async (req, res) => {
       title: 'بينتيلو برو - منصة الدهانين المحترفين في الجزائر',
       featuredPainters: [],
       featuredProducts: [],
+      stats: { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} },
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,
@@ -337,7 +400,7 @@ router.get('/products', async (req, res) => {
 router.get('/products/:id', async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).render('404');
+    if (!product) return res.status(404).render('error', { title: 'Product Not Found', message: 'This product does not exist or was removed.', error: { status: 404 } });
 
     const relatedProducts = await Product.find({
       category: product.category,
@@ -859,10 +922,11 @@ router.post('/checkout', async (req, res) => {
 
         await order.save();
 
-        // Pixel InitiateCheckout — non-blocking
+        // COD order submitted = Lead (Purchase fires server-side on delivery,
+        // see helpers/deliveryEvents.js) — non-blocking
         if (userData) {
           sendMetaCAPIEvent({
-            eventName: 'InitiateCheckout',
+            eventName: 'Lead',
             eventId: initiateCheckoutId,
             userData,
             customData: {
@@ -904,7 +968,7 @@ router.post('/checkout', async (req, res) => {
         req.session.confirmationData = {
           paymentMethod: 'cod',
           eventId: initiateCheckoutId,
-          eventName: 'InitiateCheckout',
+          eventName: 'Lead',
           firstName,
           lastName,
           numero: cleanNumero,

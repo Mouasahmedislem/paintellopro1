@@ -676,7 +676,7 @@
 </div>
 
 <!-- ===== HERO SECTION ===== -->
-<section class="hero-modern" dir="rtl">
+<section class="hero-modern" id="main-content" dir="rtl">
     <div class="hero-container">
         <div class="hero-grid">
             <div class="hero-content">
@@ -705,10 +705,10 @@
 <!-- ===== STATS SECTION ===== -->
 <section class="stats-modern" dir="rtl">
     <div class="stats-container">
-        <div class="stat-item"><span class="stat-number">500+</span><span class="stat-label">دهان موثوق</span></div>
-        <div class="stat-item"><span class="stat-number">2,000+</span><span class="stat-label">عميل سعيد</span></div>
-        <div class="stat-item"><span class="stat-number">58</span><span class="stat-label">ولاية مغطاة</span></div>
-        <div class="stat-item"><span class="stat-number">4.9★</span><span class="stat-label">متوسط التقييم</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.totalPainters : 0 %></span><span class="stat-label">دهان موثوق</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.completedJobs : 0 %></span><span class="stat-label">عمل مكتمل</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.wilayasCovered : 0 %>/58</span><span class="stat-label">ولاية مغطاة</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats && stats.avgRating ? stats.avgRating + '★' : '—' %></span><span class="stat-label">متوسط التقييم</span></div>
     </div>
 </section>
 
@@ -726,9 +726,9 @@
             <div class="legend-item"><div class="legend-dot low"></div><span>نشاط متنامٍ (أقل من 20)</span></div>
         </div>
         <div class="map-stats-grid">
-            <div class="map-stat-card"><i class="fas fa-city"></i><div><span class="map-stat-number">58</span><span class="map-stat-label">ولاية مغطاة</span></div></div>
-            <div class="map-stat-card"><i class="fas fa-users"></i><div><span class="map-stat-number">500+</span><span class="map-stat-label">دهان نشط</span></div></div>
-            <div class="map-stat-card"><i class="fas fa-chart-line"></i><div><span class="map-stat-number">100%</span><span class="map-stat-label">تغطية وطنية</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-city"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.wilayasCovered : 0 %>/58</span><span class="map-stat-label">ولاية مغطاة</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-users"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.totalPainters : 0 %></span><span class="map-stat-label">دهان موثوق</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-chart-line"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.completedJobs : 0 %></span><span class="map-stat-label">عمل مكتمل</span></div></div>
         </div>
     </div>
 </section>

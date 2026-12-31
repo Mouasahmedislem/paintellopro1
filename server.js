@@ -76,6 +76,19 @@ app.use((req, res, next) => {
       secure: process.env.NODE_ENV === 'production'
     });
   }
+  // First-touch UTM capture (marketing attribution): store campaign params
+  // for 90 days so GA4/GTM and lead notifications can credit the ad click.
+  const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  const utmFromQuery = {};
+  utmKeys.forEach(k => { if (req.query?.[k]) utmFromQuery[k] = String(req.query[k]).slice(0, 120); });
+  if (Object.keys(utmFromQuery).length && !req.cookies?.pp_utm) {
+    res.cookie('pp_utm', encodeURIComponent(JSON.stringify(utmFromQuery)), {
+      maxAge: 90 * 24 * 60 * 60 * 1000,
+      httpOnly: false,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production'
+    });
+  }
   next();
 });
 // Add this inside server.js to feed our templates the app flag
@@ -141,6 +154,11 @@ app.use('/', publicRoutes);
 
 const adminRoutes = require('./routes/admin');
 app.use('/admin', adminRoutes);
+
+// Painter portal (dashboard/profile/portfolio/orders/store) — was missing,
+// so painter login redirects to /painter/dashboard returned 404.
+const painterRoutes = require('./routes/painter');
+app.use('/painter', painterRoutes);
 
 // Health check
 app.get('/health', async (req, res) => {

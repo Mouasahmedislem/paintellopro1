@@ -49,7 +49,9 @@ async function sendPurchaseForDeliveredCOD(order) {
     return;
   }
 
-  const eventId = generateEventId();
+  // Deterministic ID: retries of this handler dedupe to ONE Purchase
+  // (a random ID per call double-counted the same delivered order).
+  const eventId = `purchase_${order._id}`;
   const userData = order.metaUserData;
 
   try {

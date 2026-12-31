@@ -29,7 +29,7 @@ router.use(requirePainterAuth);
 router.get('/store-products/:id', async (req, res) => {
   try {
     const product = await StoreProduct.findById(req.params.id);
-    if (!product) return res.status(404).render('404');
+    if (!product) return res.status(404).render('error', { title: 'Product Not Found', message: 'This product does not exist or was removed.', error: { status: 404 } });
 
     // Related products (members‑only)
     const relatedProducts = await StoreProduct.find({
@@ -607,19 +607,22 @@ router.post('/portfolio/remove', async (req, res) => {
   }
 });
 
-// Painter Store
+// Painter Store (trade pricing: member price vs public price)
 router.get('/store', async (req, res) => {
   try {
-    // For now, return empty products array
-    // You can integrate with your product models later
-    const products = [];
-    
+    const filter = { isActive: true };
+    if (req.query.category && req.query.category !== 'all') filter.category = req.query.category;
+    const products = await StoreProduct.find(filter).sort({ createdAt: -1 }).lean();
+    const cartCount = req.session.cart ? Object.keys(req.session.cart.items || {}).length : 0;
+
     res.render('painter/store/products', {
-      title: 'Team Store - Paintello Pro',
-      products: products,
-      category: 'all',
-      cartCount: 0,
-      painter: req.session.painter
+      title: 'Painter Trade Store - Paintello Pro',
+      products,
+      category: req.query.category || 'all',
+      cartCount,
+      painter: req.session.painter,
+      sessionPainter: req.session.painter,
+      user: req.session.user || null
     });
   } catch (error) {
     console.error('Store error:', error);

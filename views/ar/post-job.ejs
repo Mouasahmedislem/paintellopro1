@@ -14,7 +14,7 @@
   .btn-pj { background: linear-gradient(135deg, #295797, #1C84C1); color: #fff; border: none; border-radius: 50px; padding: 14px 30px; font-weight: 700; width: 100%; }
 </style>
 
-<div class="ar-pj">
+<main id="main-content" class="ar-pj">
   <div class="pj-hero">
     <div class="pj-shell">
       <h1 class="fw-bold mb-2">انشر طلبك مرة واحدة — احصل على 3 عروض أسعار</h1>
@@ -26,7 +26,7 @@
     <div class="pj-card">
       <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
 
-      <form action="/post-job" method="POST">
+      <form action="/post-job" method="POST" onsubmit="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'lead_submit', lead_type:'post_job'});">
         <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-paint-roller ms-2 text-primary"></i>تفاصيل المشروع</h5>
         <div class="row g-3 mb-4">
           <div class="col-md-6">
@@ -73,15 +73,15 @@
         <div class="row g-3 mb-4">
           <div class="col-md-6">
             <label for="clientName" class="form-label">الاسم الكامل *</label>
-            <input type="text" id="clientName" name="clientName" class="form-control" required placeholder="الاسم">
+            <input type="text" id="clientName" name="clientName" class="form-control" autocomplete="name" required placeholder="الاسم">
           </div>
           <div class="col-md-6">
             <label for="clientPhone" class="form-label">رقم الهاتف (واتساب) *</label>
-            <input type="tel" id="clientPhone" name="clientPhone" class="form-control" required placeholder="0551234567">
+            <input type="tel" id="clientPhone" name="clientPhone" class="form-control" autocomplete="tel" inputmode="tel" required placeholder="0551234567">
           </div>
           <div class="col-md-6">
             <label for="clientEmail" class="form-label">البريد الإلكتروني (اختياري)</label>
-            <input type="email" id="clientEmail" name="clientEmail" class="form-control" placeholder="name@example.com">
+            <input type="email" id="clientEmail" name="clientEmail" class="form-control" autocomplete="email" placeholder="name@example.com">
           </div>
           <div class="col-md-6">
             <label for="address" class="form-label">البلدية / الحي</label>
@@ -98,6 +98,6 @@
       </form>
     </div>
   </div>
-</div>
+</main>
 
 <%- include('../partials/footer') %>

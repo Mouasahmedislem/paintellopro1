@@ -1,4 +1,4 @@
-<%- include('../../partials/header', { 
+<%- include('../partials/header', {
   title: typeof title !== 'undefined' ? title : 'Store Product - Paintello Pro',
   metaEventIdPageView: '',
   metaEventIdView: '',
@@ -359,6 +359,13 @@
           
           <div class="price-block">
             <span class="current-price"><%= product.price.toLocaleString('ar-DZ') %> دج</span>
+            <% if (product.publicPrice && product.publicPrice > product.price) { %>
+              <div class="mt-1">
+                <span class="text-muted text-decoration-line-through"><%= Number(product.publicPrice).toLocaleString('ar-DZ') %> دج</span>
+                <span class="badge rounded-pill ms-2" style="background:#2F9E63;color:#fff;">سعر المهني −<%= Math.round((1 - product.price / product.publicPrice) * 100) %>%</span>
+                <div class="small fw-bold" style="color:#2F9E63;">وفّر <%= Number(product.publicPrice - product.price).toLocaleString('ar-DZ') %> دج بهذا الطلب</div>
+              </div>
+            <% } %>
           </div>
           
           <div class="delivery-info">
@@ -733,4 +740,4 @@
   }
 </script>
 
-<%- include('../../partials/footer') %>
+<%- include('../partials/footer') %>

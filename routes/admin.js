@@ -65,7 +65,9 @@ router.get('/dashboard', requireAdmin, async (req, res) => {
       totalReviews,
       revenueAgg,
       recentPainters,
-      recentJobs
+      recentJobs,
+      leadsLast7Days,
+      ordersLast7Days
     ] = await Promise.all([
       Painter.countDocuments(),
       Painter.countDocuments({ 'verification.status': 'pending' }),
@@ -79,7 +81,9 @@ router.get('/dashboard', requireAdmin, async (req, res) => {
         { $group: { _id: null, total: { $sum: '$totalWithShipping' } } }
       ]),
       Painter.find().sort({ createdAt: -1 }).limit(6).lean(),
-      JobRequest.find().sort({ createdAt: -1 }).limit(6).populate('matchedPainters', 'name location').lean()
+      JobRequest.find().sort({ createdAt: -1 }).limit(6).populate('matchedPainters', 'name location').lean(),
+      JobRequest.countDocuments({ createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }),
+      Order.countDocuments({ createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } })
     ]);
 
     res.render('admin/dashboard', {
@@ -93,6 +97,8 @@ router.get('/dashboard', requireAdmin, async (req, res) => {
         totalStoreOrders,
         openJobs,
         totalReviews,
+        leadsLast7Days,
+        ordersLast7Days,
         totalRevenue: revenueAgg[0]?.total || 0
       },
       recentPainters,

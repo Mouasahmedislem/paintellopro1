@@ -10,6 +10,20 @@ const Product = require('../models/Product');
 const Review = require('../models/Review');
 const JobRequest = require('../models/JobRequest');
 const wilayas = require('../utils/wilayas');
+const { sendTelegramMessage } = require('../helpers/telegram');
+
+// Speed-to-lead: notify the team instantly (Telegram) on every new lead.
+// User-supplied values are HTML-escaped (parse_mode: HTML).
+function escapeTelegram(value) {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function waLink(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = '213' + d.replace(/^0+/, '');
+  else if (d.length === 9 && /^[567]/.test(d)) d = '213' + d;
+  return d ? `https://wa.me/${d}` : '';
+}
 
 function slugifyWilaya(name) {
   return String(name || '')
@@ -154,6 +168,16 @@ router.post('/post-job', async (req, res) => {
 
     await job.save();
 
+    // Instant admin alert so the lead is contacted within minutes (speed-to-lead).
+    const wa = waLink(clientPhone);
+    sendTelegramMessage(
+      `🎨 <b>New post-job lead</b>\n` +
+      `👤 ${escapeTelegram(clientName)} — <a href="${wa}">${escapeTelegram(clientPhone)}</a>\n` +
+      `📍 ${escapeTelegram(wilaya)} · ${parsedArea} m² · ${escapeTelegram(job.serviceType)}\n` +
+      `🧑‍🎨 Matched: ${matchedPainters.length ? matchedPainters.map(p => escapeTelegram(p.name)).join(', ') : 'none yet'}\n` +
+      `📝 ${escapeTelegram(String(description).slice(0, 300))}`
+    ).catch(() => {});
+
     res.render('public/post-job-success', {
       title: 'Matched Painters - Paintello Pro',
       job,
@@ -295,6 +319,16 @@ router.get('/painters', async (req, res) => {
     const painters = await Painter.find(query)
       .select('name experience pricePerSqm specialization rating completedJobs profilePicture location portfolio verification availability')
       .sort(sortOptions);
+
+    // Real published-review counts per painter (displayed next to the rating)
+    const reviewAgg = painters.length
+      ? await Review.aggregate([
+          { $match: { painter: { $in: painters.map(p => p._id) }, status: 'published' } },
+          { $group: { _id: '$painter', count: { $sum: 1 } } }
+        ])
+      : [];
+    const reviewCounts = {};
+    reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
  const userData = getCleanUserData(req);
     const pageViewId = generateEventId();
     if (userData) {
@@ -326,6 +360,7 @@ router.get('/painters', async (req, res) => {
     res.render('public/painters', {
       title: 'Find Painters',
       painters,
+      reviewCounts,
       wilayas,
       query: req.query,
       user: req.session.user || null,
@@ -337,6 +372,7 @@ router.get('/painters', async (req, res) => {
     res.render('public/painters', {
       title: 'Find Painters - Paintello Pro',
       painters: [],
+      reviewCounts: {},
       wilayas: wilayas,
       query: {},
       error: 'Error loading painters'
@@ -581,6 +617,16 @@ router.post('/painters/:id/order', async (req, res) => {
       });
     }
 
+    // Instant admin alert (speed-to-lead) — painter orders were previously silent.
+    const waOrder = waLink(clientPhone);
+    sendTelegramMessage(
+      `🛠️ <b>New quote request</b>\n` +
+      `👤 ${escapeTelegram(clientName)} — <a href="${waOrder}">${escapeTelegram(clientPhone)}</a>\n` +
+      `🧑‍🎨 Painter: ${escapeTelegram(painter.name)} (${escapeTelegram(wilaya)})\n` +
+      `📐 ${area} m² · ${escapeTelegram(serviceType)} · Budget est. ${totalAmount} DZD\n` +
+      `📝 ${escapeTelegram(String(description || '').slice(0, 300))}`
+    ).catch(() => {});
+
     console.log(`✅ Guest order created for painter ${painter.name} by ${clientName}`);
     req.flash('success', `Your order has been submitted successfully! ${painter.name} will contact you soon.`);
     res.redirect('/painters');
@@ -632,6 +678,23 @@ router.post('/painters/:id/reviews', async (req, res) => {
     req.flash('error', 'Could not submit your review.');
     res.redirect(`/painters/${req.params.id}`);
   }
+});
+
+// Privacy & Terms (footer legal pages)
+router.get('/privacy', (req, res) => {
+  res.render('privacy', {
+    title: 'Privacy Policy - Paintello Pro',
+    user: req.session.user || null,
+    sessionPainter: req.session.painter || null
+  });
+});
+
+router.get('/terms', (req, res) => {
+  res.render('terms', {
+    title: 'Terms of Service - Paintello Pro',
+    user: req.session.user || null,
+    sessionPainter: req.session.painter || null
+  });
 });
 
 module.exports = router;

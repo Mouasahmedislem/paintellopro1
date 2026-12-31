@@ -7,10 +7,10 @@
 <style>
 /* ===== MODERN MUULA STYLE ===== */
 :root {
-    --primary-blue: #2C5F8A;
-    --primary-green: #4A9B6E;
-    --primary-light: #7AB2C8;
-    --primary-dark: #1E405E;
+    --primary-blue: #295797;
+    --primary-green: #2F9E63;
+    --primary-light: #4A7FA8;
+    --primary-dark: #1E3F5C;
     --text-dark: #2D3748;
     --text-gray: #718096;
     --bg-light: #F7FAFC;
@@ -681,7 +681,7 @@
 </div>
 
 <!-- ===== HERO SECTION ===== -->
-<section class="hero-modern">
+<section class="hero-modern" id="main-content">
     <div class="hero-container">
         <div class="hero-grid">
             <div class="hero-content">
@@ -699,7 +699,7 @@
                 </div>
             </div>
             <div class="hero-image">
-                <img src="https://s12.gifyu.com/images/b3YJ4.png" alt="Professional Painter">
+                <img src="/img/paintello-pro-cover.png" alt="Professional painter at work" fetchpriority="high" style="border-radius: 24px; object-fit: cover;">
             </div>
         </div>
     </div>
@@ -708,10 +708,10 @@
 <!-- ===== STATS SECTION ===== -->
 <section class="stats-modern">
     <div class="stats-container">
-        <div class="stat-item"><span class="stat-number">500+</span><span class="stat-label">Verified Painters</span></div>
-        <div class="stat-item"><span class="stat-number">2,000+</span><span class="stat-label">Happy Clients</span></div>
-        <div class="stat-item"><span class="stat-number">58</span><span class="stat-label">Wilayas Covered</span></div>
-        <div class="stat-item"><span class="stat-number">4.9★</span><span class="stat-label">Average Rating</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.totalPainters : 0 %></span><span class="stat-label">Verified Painters</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.completedJobs : 0 %></span><span class="stat-label">Jobs Completed</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats ? stats.wilayasCovered : 0 %>/58</span><span class="stat-label">Wilayas Covered</span></div>
+        <div class="stat-item"><span class="stat-number"><%= typeof stats !== 'undefined' && stats && stats.avgRating ? stats.avgRating + '★' : '—' %></span><span class="stat-label">Average Rating</span></div>
     </div>
 </section>
 
@@ -720,7 +720,7 @@
     <div class="container">
         <div class="section-header">
             <h2>Painters Across Algeria</h2>
-            <p>Our network of professional painters covers all 58 wilayas</p>
+            <p>Our network of verified professional painters, by wilaya</p>
         </div>
         <div id="algeriaMap"></div>
         <div class="map-legend">
@@ -729,9 +729,9 @@
             <div class="legend-item"><div class="legend-dot low"></div><span>Growing (under 20)</span></div>
         </div>
         <div class="map-stats-grid">
-            <div class="map-stat-card"><i class="fas fa-city"></i><div><span class="map-stat-number">58</span><span class="map-stat-label">Wilayas Covered</span></div></div>
-            <div class="map-stat-card"><i class="fas fa-users"></i><div><span class="map-stat-number">500+</span><span class="map-stat-label">Active Painters</span></div></div>
-            <div class="map-stat-card"><i class="fas fa-chart-line"></i><div><span class="map-stat-number">100%</span><span class="map-stat-label">Nationwide Coverage</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-city"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.wilayasCovered : 0 %>/58</span><span class="map-stat-label">Wilayas Covered</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-users"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.totalPainters : 0 %></span><span class="map-stat-label">Verified Painters</span></div></div>
+            <div class="map-stat-card"><i class="fas fa-chart-line"></i><div><span class="map-stat-number"><%= typeof stats !== 'undefined' && stats ? stats.completedJobs : 0 %></span><span class="map-stat-label">Jobs Completed</span></div></div>
         </div>
     </div>
 </section>
@@ -800,7 +800,7 @@
                     <% for (let i = 1; i <= 5; i++) { %>
                         <i class="fas fa-star <%= i <= Math.round(painter.rating || 0) ? 'text-warning' : 'text-muted' %>" style="color: <%= i <= Math.round(painter.rating || 0) ? '#FBBF24' : '#E2E8F0' %>;"></i>
                     <% } %>
-                    <span style="font-size: 0.7rem; color: var(--text-gray); margin-left: 4px;">(<%= (painter.rating || 0).toFixed(1) %>)</span>
+                    <span style="font-size: 0.7rem; color: var(--text-gray); margin-left: 4px;">(<%= (painter.rating || 0).toFixed(1) %><%= (typeof reviewCounts !== 'undefined' && reviewCounts[String(painter._id)]) ? ' · ' + reviewCounts[String(painter._id)] + ' reviews' : '' %>)</span>
                 </div>
                 <div class="price-home"><%= painter.pricePerSqm || 0 %> DA/m²</div>
                 <button class="btn-profile-home" onclick="event.stopPropagation(); window.location.href='/painters/<%= painter._id %>'">View Profile</button>
@@ -810,13 +810,39 @@
     </div>
 </section>
 
+<!-- ===== FEATURED PRODUCTS ===== -->
+<% if (typeof featuredProducts !== 'undefined' && featuredProducts && featuredProducts.length > 0) { %>
+<section class="featured-modern" style="background: var(--bg-light);">
+    <div class="section-header-with-link">
+        <div><h2>Featured Paint Supplies</h2><p>Professional paints and tools, delivered across Algeria</p></div>
+        <a href="/products" class="view-all-link">View All Products <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="container">
+        <div class="row g-4">
+            <% featuredProducts.forEach(product => { %>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 card-hover" role="link" tabindex="0" onclick="window.location.href='/products/<%= product._id %>'" onkeydown="if(event.key==='Enter'){window.location.href='/products/<%= product._id %>'}">
+                    <img src="<%= (product.images && product.images.length > 0) ? product.images[0] : (product.image || '/images/default-product.png') %>" alt="<%= product.name %>" loading="lazy" style="height: 190px; width: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                    <div class="card-body text-center">
+                        <h3 class="h6 mb-2"><%= product.name %></h3>
+                        <p class="fw-bold mb-3" style="color: var(--primary-green);"><%= Number(product.price || 0).toLocaleString('en-DZ') %> DA</p>
+                        <a class="btn btn-sm btn-primary px-4" href="/products/<%= product._id %>" onclick="event.stopPropagation();">View Product</a>
+                    </div>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+</section>
+<% } %>
+
 <!-- ===== CTA SECTION ===== -->
 <section class="cta-modern">
     <div class="cta-container">
         <h2>Ready to Start Your Painting Project?</h2>
         <p>Join thousands of satisfied customers who found their perfect painter through Paintello Pro</p>
         <div class="cta-buttons">
-            <a href="/auth/register" class="btn-cta-light"><i class="fas fa-user-plus"></i> Get Started as Client</a>
+            <a href="/post-job" class="btn-cta-light"><i class="fas fa-bolt"></i> Get 3 Free Quotes</a>
             <a href="/auth/register-painter" class="btn-cta-outline"><i class="fas fa-brush"></i> Join as Painter</a>
         </div>
     </div>
@@ -834,26 +860,31 @@
         minZoom: 5
     }).addTo(map);
     
-    // Wilaya data with painter counts (visual only - replace with real data later)
-    const wilayas = [
-        { name: "Algiers", lat: 36.763056, lng: 3.050556, painters: 128, activity: "high" },
-        { name: "Oran", lat: 35.696944, lng: -0.633056, painters: 86, activity: "high" },
-        { name: "Constantine", lat: 36.365, lng: 6.614722, painters: 64, activity: "high" },
-        { name: "Annaba", lat: 36.902778, lng: 7.7525, painters: 42, activity: "medium" },
-        { name: "Tizi Ouzou", lat: 36.716667, lng: 4.05, painters: 38, activity: "medium" },
-        { name: "Bejaia", lat: 36.75, lng: 5.083333, painters: 35, activity: "medium" },
-        { name: "Setif", lat: 36.183333, lng: 5.4, painters: 52, activity: "medium" },
-        { name: "Blida", lat: 36.466667, lng: 2.816667, painters: 29, activity: "low" },
-        { name: "Tlemcen", lat: 34.882778, lng: -1.316667, painters: 31, activity: "low" },
-        { name: "Batna", lat: 35.555, lng: 6.178056, painters: 27, activity: "low" },
-        { name: "Biskra", lat: 34.85, lng: 5.733333, painters: 22, activity: "low" },
-        { name: "Djelfa", lat: 34.666667, lng: 3.25, painters: 18, activity: "low" },
-        { name: "Ouargla", lat: 31.95, lng: 5.316667, painters: 15, activity: "low" },
-        { name: "Ghardaia", lat: 32.483333, lng: 3.666667, painters: 12, activity: "low" },
-        { name: "Tamanrasset", lat: 22.785, lng: 5.522778, painters: 8, activity: "low" }
+    // Real verified-painter counts per wilaya, injected by the server (routes/index.js getHomeStats)
+    const realWilayaCounts = <%- JSON.stringify(typeof stats !== 'undefined' && stats && stats.wilayaCounts ? stats.wilayaCounts : {}) %>;
+    const wilayaCoords = [
+        { name: "Algiers", lat: 36.763056, lng: 3.050556 },
+        { name: "Oran", lat: 35.696944, lng: -0.633056 },
+        { name: "Constantine", lat: 36.365, lng: 6.614722 },
+        { name: "Annaba", lat: 36.902778, lng: 7.7525 },
+        { name: "Tizi Ouzou", lat: 36.716667, lng: 4.05 },
+        { name: "Bejaia", lat: 36.75, lng: 5.083333 },
+        { name: "Setif", lat: 36.183333, lng: 5.4 },
+        { name: "Blida", lat: 36.466667, lng: 2.816667 },
+        { name: "Tlemcen", lat: 34.882778, lng: -1.316667 },
+        { name: "Batna", lat: 35.555, lng: 6.178056 },
+        { name: "Biskra", lat: 34.85, lng: 5.733333 },
+        { name: "Djelfa", lat: 34.666667, lng: 3.25 },
+        { name: "Ouargla", lat: 31.95, lng: 5.316667 },
+        { name: "Ghardaia", lat: 32.483333, lng: 3.666667 },
+        { name: "Tamanrasset", lat: 22.785, lng: 5.522778 }
     ];
-    
-    const markerColors = { high: '#2C5F8A', medium: '#7AB2C8', low: '#B8D4E3' };
+    const wilayas = wilayaCoords
+        .map(w => ({ ...w, painters: realWilayaCounts[w.name] || 0 }))
+        .filter(w => w.painters > 0)
+        .map(w => ({ ...w, activity: w.painters >= 50 ? 'high' : (w.painters >= 20 ? 'medium' : 'low') }));
+
+    const markerColors = { high: '#295797', medium: '#1C84C1', low: '#B8D4E3' };
     
     wilayas.forEach(w => {
         const color = markerColors[w.activity];
@@ -869,9 +900,11 @@
     // Optional scale control
     L.control.scale({ metric: true, imperial: false }).addTo(map);
     
-    // Auto-fit bounds to all markers
-    const group = L.featureGroup(wilayas.map(w => L.marker([w.lat, w.lng])));
-    map.fitBounds(group.getBounds().pad(0.2));
+    // Auto-fit bounds to all markers (only if real data exists)
+    if (wilayas.length > 0) {
+        const group = L.featureGroup(wilayas.map(w => L.marker([w.lat, w.lng])));
+        map.fitBounds(group.getBounds().pad(0.2));
+    }
 </script>
 
 <%- include('partials/footer') %>

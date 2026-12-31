@@ -27,9 +27,23 @@ function hash(value) {
 }
 
 function hashPhone(value) {
-  const clean = normalizePhone(value);
+  let clean = normalizePhone(value);
   if (!clean) return undefined;
+  // Normalise DZ local numbers (0551... / 551...) to international 213...
+  // so the CAPI hash matches Meta's browser-side phone normalisation.
+  if (clean.startsWith("0")) clean = "213" + clean.replace(/^0+/, "");
+  else if (clean.length === 9 && /^[567]/.test(clean)) clean = "213" + clean;
   return crypto.createHash("sha256").update(clean).digest("hex");
+}
+
+function hashNameOrPlace(value) {
+  // Meta normalisation for fn/ln/ct/st: lowercase, trim, strip spaces
+  // and punctuation before hashing (e.g. "El Bayadh" -> "elbayadh").
+  const clean = normalizeString(value);
+  if (!clean) return undefined;
+  const stripped = clean.replace(/[\s.\-_']/g, "");
+  if (!stripped) return undefined;
+  return crypto.createHash("sha256").update(stripped).digest("hex");
 }
 
 // External ID should NOT be lowercased per Meta docs - hash as-is trimmed
@@ -69,10 +83,10 @@ function buildUserData(userData) {
     client_user_agent: userData.userAgent,
     em: hash(userData.email),
     ph: hashPhone(userData.numero || userData.phone),
-    fn: hash(userData.firstName),
-    ln: hash(userData.lastName),
-    ct: hash(userData.city),
-    st: hash(userData.state),
+    fn: hashNameOrPlace(userData.firstName),
+    ln: hashNameOrPlace(userData.lastName),
+    ct: hashNameOrPlace(userData.city),
+    st: hashNameOrPlace(userData.state),
     zp: hash(userData.zipCode || userData.zip),
     country: hash(country),
     // Use non-lowercased hash for external_id

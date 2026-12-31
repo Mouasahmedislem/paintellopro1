@@ -55,6 +55,42 @@
     </div>
   </div>
 
+  <!-- Marketing funnel (last 7 days) -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body">
+          <div class="small text-muted">New Leads (7d)</div>
+          <div class="fs-3 fw-bold text-success"><%= stats.leadsLast7Days || 0 %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body">
+          <div class="small text-muted">Painter Orders (7d)</div>
+          <div class="fs-3 fw-bold" style="color:#295797;"><%= stats.ordersLast7Days || 0 %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body">
+          <div class="small text-muted">Total Reviews</div>
+          <div class="fs-3 fw-bold text-warning"><%= stats.totalReviews || 0 %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100">
+        <div class="card-body">
+          <div class="small text-muted">Total Orders</div>
+          <div class="fs-3 fw-bold" style="color:#1C84C1;"><%= stats.totalOrders || 0 %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="row g-4">
     <!-- Recent Painters -->
     <div class="col-lg-6">

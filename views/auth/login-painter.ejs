@@ -1,6 +1,6 @@
 <%- include('../partials/header', { title: 'Painter Login - Paintello Pro' }) %>
 
-<div class="container py-5">
+<main id="main-content" class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="card shadow">
@@ -63,12 +63,12 @@
                     <form action="/auth/login-painter" method="POST">
                         <div class="mb-3">
                             <label for="email" class="form-label">Email Address</label>
-                            <input type="email" class="form-control" id="email" name="email" required>
+                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
                         </div>
                         
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
+                            <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
                         </div>
                         
                         <div class="d-grid mb-3">
@@ -76,8 +76,11 @@
                         </div>
                         
                         <div class="text-center">
-                            <p class="mb-0">Don't have an account? 
-                                <a href="/auth/register-painter" class="text-decoration-none">Register as Painter</a>
+                            <p class="mb-1">Don't have an account?
+                                <a href="/auth/register-painter" class="text-decoration-none fw-semibold">Register as Painter</a>
+                            </p>
+                            <p class="mb-0 small text-muted">Looking to hire a painter instead?
+                                <a href="/post-job" class="text-decoration-none fw-semibold">Get 3 free quotes</a>
                             </p>
                         </div>
                     </form>
@@ -85,7 +88,7 @@
             </div>
         </div>
     </div>
-</div>
+</main>
 <script>
   setTimeout(() => {
     document.querySelectorAll('.alert').forEach(alert => {
