@@ -223,6 +223,7 @@ app.post('/logout', handleLogout);
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('🚨 Server Error:', err.message);
+  if (res.headersSent) return next(err);
   
   if (err.code === 'LIMIT_FILE_SIZE') {
     req.flash('error', 'حجم الملف كبير جداً. الحد الأقصى 2 ميغابايت.');

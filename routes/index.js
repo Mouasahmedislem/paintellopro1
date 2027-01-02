@@ -133,70 +133,12 @@ router.get('/products/add-to-cart/:id', async (req, res) => {
 
 
 // ==================== HOME ROUTES (SEO-safe: CAPI skipped for bots inside metaCapi/userData) ====================
-router.get('/', async (req, res) => {
+router.get('/', (req, res) => {
   // Arabic is the platform language — the English homepage is retired.
-  return res.redirect('/ar');
-  try {
-    const featuredPainters = await Painter.find({
-      'verification.status': 'verified',
-      'isActive': true
-    })
-      .sort({ rating: -1, completedJobs: -1 })
-      .limit(6)
-      .select('name experience pricePerSqm specialization rating completedJobs profilePicture location');
-
-    const featuredProducts = await Product.find({ featured: true })
-      .sort({ createdAt: -1 })
-      .limit(8);
-
-    const stats = await getHomeStats();
-
-    const reviewAgg = featuredPainters.length
-      ? await Review.aggregate([
-          { $match: { painter: { $in: featuredPainters.map(p => p._id) }, status: 'published' } },
-          { $group: { _id: '$painter', count: { $sum: 1 } } }
-        ])
-      : [];
-    const reviewCounts = {};
-    reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
-
-    const userData = getCleanUserData(req);
-    const pageViewId = generateEventId();
-
-    if (userData) {
-      await sendMetaCAPIEvent({
-        eventName: 'PageView',
-        eventId: pageViewId,
-        userData,
-        eventSourceUrl: `${req.protocol}://${req.get('host')}${req.originalUrl}`,
-        testEventCode: req.query.test_event_code || process.env.FB_TEST_EVENT_CODE,
-      });
-    }
-
-    res.render('index', {
-      title: 'بينتيلو برو - ابحث عن دهانين محترفين في الجزائر',
-      featuredPainters,
-      featuredProducts,
-      stats,
-      reviewCounts,
-      user: req.session.user || null,
-      sessionPainter: req.session.painter || null,
-      painter: null,
-      metaEventIdPageView: pageViewId,
-    });
-  } catch (error) {
-    console.error('Home page error:', error);
-    res.render('index', {
-      title: 'بينتيلو برو - ابحث عن دهانين محترفين في الجزائر',
-      featuredPainters: [],
-      featuredProducts: [],
-      stats: { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} },
-      user: req.session.user || null,
-      sessionPainter: req.session.painter || null,
-      painter: null,
-      metaEventIdPageView: '',
-    });
-  }
+  // Keep query params (UTM / fbclid / test_event_code) intact across the redirect.
+  const qIndex = req.originalUrl.indexOf('?');
+  const qs = qIndex >= 0 ? req.originalUrl.slice(qIndex) : '';
+  return res.redirect(301, '/ar' + qs);
 });
 
 // Arabic home (SEO-safe)
@@ -225,6 +167,20 @@ router.get('/ar', async (req, res) => {
     const reviewCounts = {};
     reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
 
+    const [recentReviews, reviewsCount] = await Promise.all([
+      Review.find({ status: 'published', rating: { $gte: 4 } })
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .populate('painter', 'name location.wilaya profilePicture')
+        .lean(),
+      Review.countDocuments({ status: 'published' })
+    ]);
+    const wilayaCounts = (stats && stats.wilayaCounts) || {};
+    const topWilayas = Object.keys(wilayaCounts)
+      .map(name => ({ name, count: wilayaCounts[name] }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
     const userData = getCleanUserData(req);
     const pageViewId = generateEventId();
 
@@ -240,10 +196,16 @@ router.get('/ar', async (req, res) => {
 
     res.render('ar/index', {
       title: 'بينتيلو برو - منصة الدهانين المحترفين في الجزائر',
+      metaDescription: 'ابحث عن دهانين محترفين موثوقين في جميع ولايات الجزائر، احصل على 3 عروض أسعار مجانية خلال 24 ساعة، قارن الأسعار والتقييمات، وتابع مشروعك خطوة بخطوة مع بينتيلو برو.',
       featuredPainters,
       featuredProducts,
       stats,
       reviewCounts,
+      recentReviews,
+      reviewsCount,
+      topWilayas,
+      wilayas,
+      whatsappPhone: process.env.WHATSAPP_PHONE || '213796530868',
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,
@@ -256,6 +218,12 @@ router.get('/ar', async (req, res) => {
       featuredPainters: [],
       featuredProducts: [],
       stats: { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} },
+      reviewCounts: {},
+      recentReviews: [],
+      reviewsCount: 0,
+      topWilayas: [],
+      wilayas,
+      whatsappPhone: process.env.WHATSAPP_PHONE || '213796530868',
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
       painter: null,

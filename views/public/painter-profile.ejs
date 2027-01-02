@@ -900,7 +900,7 @@ body {
 
 <script>
 // ===== DATA =====
-const imageUrls = <%= JSON.stringify(allImageUrls) %>;
+const imageUrls = <%- JSON.stringify(allImageUrls).replace(/</g, '\\u003c') %>;
 let currentIndex = 0;
 
 // ===== LIGHTBOX =====
