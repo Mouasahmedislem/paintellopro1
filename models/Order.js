@@ -67,7 +67,7 @@ const orderSchema = new mongoose.Schema({
   // Status
   status: {
     type: String,
-    enum: ['pending', 'accepted', 'in_progress', 'completed', 'cancelled'],
+    enum: ['pending', 'accepted', 'in_progress', 'completed', 'cancelled', 'scheduled'],
     default: 'pending'
   },
   
@@ -91,7 +91,27 @@ const orderSchema = new mongoose.Schema({
     type: String,
     enum: ['user', 'guest'],
     default: 'user'
-  }
+  },
+
+  // Public client tracking token (/ar/order/:token)
+  trackingToken: {
+    type: String,
+    index: true,
+    unique: true,
+    sparse: true
+  },
+
+  // Status history timeline shown to painter & client
+  events: [{
+    status: { type: String, required: true },
+    note: { type: String, default: '' },
+    by: { type: String, enum: ['client', 'painter', 'admin', 'system'], default: 'system' },
+    at: { type: Date, default: Date.now }
+  }],
+
+  // Photos uploaded by painter after finishing the job
+  completionPhotos: [String],
+  cancelReason: String
 }, {
   timestamps: true
 });

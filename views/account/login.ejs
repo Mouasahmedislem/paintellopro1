@@ -1,0 +1,39 @@
+<%- include('../partials/header', { title: 'تسجيل دخول العملاء - بينتيلو برو' }) %>
+
+<%
+  const old = typeof oldInput !== 'undefined' && oldInput ? oldInput : {};
+%>
+
+<main id="main-content" class="container py-5" style="max-width:520px;">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-user" aria-hidden="true"></i></div>
+      <div>
+        <h1>تسجيل دخول العملاء</h1>
+        <p>تابع طلباتك وعروض الأسعار في مكان واحد</p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="pp-card pp-form">
+    <form method="POST" action="/ar/account/login">
+      <div class="mb-3">
+        <label class="form-label" for="loginEmail">البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="loginEmail" name="email" value="<%= old.email || '' %>" required placeholder="example@mail.com" autocomplete="email" style="direction:ltr;text-align:right;">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="loginPassword">كلمة المرور</label>
+        <input type="password" class="form-control" id="loginPassword" name="password" required placeholder="أدخل كلمة المرور" autocomplete="current-password">
+      </div>
+      <button type="submit" class="pp-btn w-100"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> تسجيل الدخول</button>
+    </form>
+    <div class="text-center mt-3">
+      <span class="pp-muted">ليس لديك حساب؟</span>
+      <a href="/ar/account/register" class="fw-bold" style="color:#1d4ed8;">إنشاء حساب جديد</a>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

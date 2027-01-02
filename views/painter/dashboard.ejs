@@ -18,9 +18,9 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
 <% } %>
 <style>
   :root {
-    --primary-blue: #295797;
-    --accent-blue: #1C84C1;
-    --primary-dark: #1E3F5C;
+    --primary-blue: #2563eb;
+    --accent-blue: #0ea5e9;
+    --primary-dark: #0b1f3a;
     --text-dark: #262626;
     --text-gray: #8e8e8e;
     --bg-light: #fafafa;
@@ -122,7 +122,7 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
   }
   .verification-badge {
     display: inline-block;
-    background: rgba(41,87,151,0.1);
+    background: rgba(37, 99, 235,0.1);
     color: var(--primary-blue);
     padding: 2px 12px;
     border-radius: 20px;
@@ -176,7 +176,7 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
     width: 48px;
     height: 48px;
     border-radius: var(--radius-sm);
-    background: rgba(41,87,151,0.08);
+    background: rgba(37, 99, 235,0.08);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -232,7 +232,7 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
   }
   .status-pending { background: #fff3cd; color: #856404; }
   .status-accepted { background: #d1ecf1; color: #0c5460; }
-  .status-in_progress { background: #d6e4f0; color: #1E3F5C; }
+  .status-in_progress { background: #d6e4f0; color: #0b1f3a; }
   .status-completed { background: #d4edda; color: #155724; }
 
   /* Store product grid – FORCED two columns */
@@ -303,7 +303,7 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
     margin-bottom: 4px;
   }
   .action-links a:hover {
-    background: rgba(41,87,151,0.05);
+    background: rgba(37, 99, 235,0.05);
     color: var(--primary-blue);
   }
 
@@ -404,6 +404,48 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
         </div>
       </div>
 
+      <%- include('../partials/flash') %>
+
+      <!-- Profile completeness + quick shortcuts -->
+      <%
+        const comp = typeof completeness !== 'undefined' && completeness ? completeness : { percent: 0, missing: [] };
+        const wSummary = typeof wallet !== 'undefined' && wallet ? wallet : { available: 0, pendingNet: 0 };
+        const unreadNum = typeof unreadCount !== 'undefined' ? unreadCount : 0;
+      %>
+      <div class="card mb-3">
+        <div class="card-header justify-content-between">
+          <span><i class="fas fa-user-check"></i> اكتمال الملف الشخصي</span>
+          <span class="badge rounded-pill" style="background: var(--primary-blue);"><%= comp.percent %>%</span>
+        </div>
+        <div class="card-body">
+          <div class="pp-progress mb-2"><span style="width: <%= comp.percent %>%"></span></div>
+          <% if (comp.missing && comp.missing.length) { %>
+            <p class="small text-muted mb-2">أكمل بياناتك لزيادة ثقة العملاء: <%= comp.missing.join('، ') %></p>
+            <a href="/painter/profile" class="btn btn-sm btn-outline-primary rounded-pill">إكمال الملف الشخصي</a>
+          <% } else { %>
+            <p class="small text-muted mb-0">ملفك الشخصي مكتمل 100% — عملاء أكثر وفرص أكبر!</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+          <a href="/painter/notifications" class="pp-btn outline w-100 position-relative">
+            <i class="fas fa-bell" aria-hidden="true"></i> الإشعارات
+            <% if (unreadNum > 0) { %><span class="badge rounded-pill bg-danger position-absolute top-0 start-0" style="font-size:.65rem;"><%= unreadNum %></span><% } %>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/painter/earnings" class="pp-btn outline w-100"><i class="fas fa-wallet" aria-hidden="true"></i> أرباحي (<%= Number(wSummary.available || 0).toLocaleString('ar-DZ') %> دج)</a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/painter/reviews" class="pp-btn outline w-100"><i class="fas fa-star" aria-hidden="true"></i> تقييماتي</a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="/painter/portfolio" class="pp-btn outline w-100"><i class="fas fa-images" aria-hidden="true"></i> معرض أعمالي</a>
+        </div>
+      </div>
+
       <!-- Stats cards -->
       <div class="stats-row">
         <div class="stat-box">
@@ -455,10 +497,11 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
                     </tr>
                   </thead>
                   <tbody>
+                    <% const dashServiceLabels = { interior: 'دهان داخلي', exterior: 'دهان خارجي', commercial: 'تجاري', residential: 'سكني' }; %>
                     <% recentJobs.forEach(job => { %>
                     <tr>
                       <td><strong><%= job.client?.name || job.guestClient?.name || 'عميل' %></strong></td>
-                      <td><%= job.serviceType %></td>
+                      <td><%= dashServiceLabels[job.serviceType] || job.serviceType %></td>
                       <td><%= job.budget %> دج</td>
                       <td><span class="status-badge status-<%= job.status %>"><%= job.status === 'pending' ? 'معلق' : job.status === 'accepted' ? 'مقبول' : job.status === 'in_progress' ? 'قيد التنفيذ' : 'مكتمل' %></span></td>
                       <td>
@@ -467,6 +510,7 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
                             <button class="btn btn-sm" style="background: #28a745; color: white; border-radius: 50px; padding: 4px 12px;">قبول</button>
                           </form>
                         <% } %>
+                        <a href="/painter/orders/<%= job._id %>" class="btn btn-sm btn-outline-primary rounded-pill" style="padding:4px 12px;">تفاصيل</a>
                       </td>
                     </tr>
                     <% }); %>
@@ -494,21 +538,21 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
                       <th>العميل</th>
                       <th>المساحة</th>
                       <th>النوع</th>
-                      <th>التواصل</th>
+                      <th>الإجراء</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <% jobLeads.forEach(lead => { %>
+                    <% jobLeads.forEach(lead => { const myQ = (typeof myQuotes !== 'undefined' && myQuotes[String(lead._id)]) || null; %>
                       <tr>
                         <td>
                           <strong><%= lead.clientName %></strong>
                           <div class="small text-muted"><%= lead.wilaya %></div>
                         </td>
                         <td><%= lead.area %> م²</td>
-                        <td><%= lead.serviceType %></td>
+                        <td><%= ({ interior: 'دهان داخلي', exterior: 'دهان خارجي', commercial: 'تجاري', residential: 'سكني' })[lead.serviceType] || lead.serviceType %></td>
                         <td>
-                          <a href="tel:<%= lead.clientPhone %>" class="btn btn-sm btn-outline-primary rounded-pill" style="padding:3px 10px;">
-                            <i class="fas fa-phone"></i> اتصال
+                          <a href="/painter/leads/<%= lead._id %>" class="btn btn-sm rounded-pill" style="background: var(--primary-blue); color:#fff; padding:3px 12px;">
+                            <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> <%= myQ ? 'عرضك: ' + myQ.price + ' دج' : 'تقديم عرض' %>
                           </a>
                         </td>
                       </tr>
@@ -558,6 +602,13 @@ painter: painter , isAndroidApp: typeof isAndroidApp !== 'undefined' ? isAndroid
               <a href="/painter/profile"><i class="fas fa-user-edit"></i> تعديل الملف الشخصي</a>
               <a href="/painter/availability"><i class="fas fa-calendar-check"></i> إدارة التوفر</a>
               <a href="/painter/orders"><i class="fas fa-list-alt"></i> جميع الطلبات</a>
+              <a href="/painter/portfolio"><i class="fas fa-images"></i> معرض الأعمال</a>
+              <a href="/painter/reviews"><i class="fas fa-star"></i> التقييمات والردود</a>
+              <a href="/painter/earnings"><i class="fas fa-wallet"></i> المحفظة والأرباح</a>
+              <a href="/painter/notifications"><i class="fas fa-bell"></i> الإشعارات</a>
+              <a href="/painter/store"><i class="fas fa-store"></i> متجر الدهانين</a>
+              <a href="/painter/store/orders"><i class="fas fa-box"></i> طلبات المتجر</a>
+              <a href="/painter/logout" class="text-danger"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
             
             </div>
           </div>

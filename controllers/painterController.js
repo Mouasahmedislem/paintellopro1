@@ -1,5 +1,5 @@
 const Painter = require('../models/Painter');
-const User = require('../models/User');
+const User = require('../models/user');
 const Order = require('../models/Order');
 
 exports.registerPainter = async (req, res) => {

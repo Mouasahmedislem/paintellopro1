@@ -1,0 +1,19 @@
+<%
+  const _toList = (v) => (v ? (Array.isArray(v) ? v.filter(Boolean) : [v]) : []);
+  const _flashes = [
+    ..._toList(typeof success !== 'undefined' ? success : []).map(m => ({ type: 'success', icon: 'fa-circle-check', msg: m })),
+    ..._toList(typeof error !== 'undefined' ? error : []).map(m => ({ type: 'error', icon: 'fa-circle-exclamation', msg: m })),
+    ..._toList(typeof warning !== 'undefined' ? warning : []).map(m => ({ type: 'warning', icon: 'fa-triangle-exclamation', msg: m })),
+    ..._toList(typeof info !== 'undefined' ? info : []).map(m => ({ type: 'info', icon: 'fa-circle-info', msg: m }))
+  ];
+%>
+<% if (_flashes.length) { %>
+<div class="pp-flash-wrap mb-3">
+  <% _flashes.forEach(f => { %>
+    <div class="pp-flash <%= f.type %>" role="alert">
+      <i class="fas <%= f.icon %>" aria-hidden="true"></i>
+      <span><%= f.msg %></span>
+    </div>
+  <% }); %>
+</div>
+<% } %>

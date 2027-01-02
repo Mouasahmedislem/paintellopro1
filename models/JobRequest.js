@@ -23,7 +23,20 @@ const jobRequestSchema = new mongoose.Schema({
     type: String,
     enum: ['open', 'matched', 'closed'],
     default: 'open'
-  }
+  },
+  // Public tracking token (/ar/job/:token) so clients can see quotes & accept one
+  trackingToken: {
+    type: String,
+    index: true,
+    unique: true,
+    sparse: true
+  },
+  selectedQuote: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Quote',
+    default: null
+  },
+  closedAt: Date
 }, { timestamps: true });
 
 module.exports = mongoose.model('JobRequest', jobRequestSchema);

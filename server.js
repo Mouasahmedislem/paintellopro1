@@ -127,6 +127,31 @@ app.use((req, res, next) => {
   res.locals.oldInput = req.flash('oldInput')[0] || {};
   res.locals.currentUser = req.session.user || null;
   res.locals.currentPainter = req.session.painter || null;
+  // Header/nav templates read `user` / `sessionPainter`. Expose them globally
+  // so EVERY page (painter dashboard, admin, etc.) shows the logged-in
+  // dropdown with Logout — previously only routes passing these explicitly did,
+  // which made painter logout unreachable from the portal pages.
+  res.locals.user = req.session.user || null;
+  res.locals.sessionPainter = req.session.painter || null;
+  // The whole platform is Arabic-only (RTL) — every rendered page must be
+  // lang="ar" dir="rtl", including shop, checkout, auth, painter & admin areas.
+  res.locals.isArabicPath = true;
+  res.locals.reqPath = req.originalUrl.split('?')[0];
+  next();
+});
+
+// Unread notifications badge for logged-in painters (used by header bell).
+const Notification = require('./models/Notification');
+app.use(async (req, res, next) => {
+  res.locals.unreadCount = 0;
+  try {
+    if (req.session && req.session.painter && req.session.painter._id) {
+      res.locals.unreadCount = await Notification.countDocuments({
+        recipient: req.session.painter._id,
+        read: false
+      });
+    }
+  } catch (e) { /* never block page rendering for the badge */ }
   next();
 });
 
@@ -155,11 +180,6 @@ app.use('/', publicRoutes);
 const adminRoutes = require('./routes/admin');
 app.use('/admin', adminRoutes);
 
-// Painter portal (dashboard/profile/portfolio/orders/store) — was missing,
-// so painter login redirects to /painter/dashboard returned 404.
-const painterRoutes = require('./routes/painter');
-app.use('/painter', painterRoutes);
-
 // Health check
 app.get('/health', async (req, res) => {
   const dbStatus = mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected';
@@ -179,54 +199,44 @@ app.get('/health', async (req, res) => {
   });
 });
 
-// Logout routes
-app.get('/index/logout', (req, res) => {
-  console.log('🚪 Logging out user...');
-  const userName = req.session.user?.name || req.session.painter?.name || 'User';
-  
-  req.session.destroy((err) => {
-    if (err) {
-      console.error('Logout error:', err);
-      return res.redirect('/painter/dashboard');
-    }
-    res.clearCookie('connect.sid');
+// Logout routes — always clear the cookie and go home, even if the
+// session-store destroy reports an error (never bounce back to the
+// dashboard, which made logout look broken).
+function handleLogout(req, res) {
+  const userName = req.session?.user?.name || req.session?.painter?.name || 'User';
+  const finish = () => {
+    res.clearCookie('connect.sid', { path: '/' });
     console.log('✅ Logout successful for:', userName);
-    res.redirect('/');
-  });
-});
-
-app.post('/index/logout', (req, res) => {
-  console.log('🚪 POST Logout...');
-  const userName = req.session.user?.name || req.session.painter?.name || 'User';
-  
+    res.redirect('/ar');
+  };
+  if (!req.session) return finish();
   req.session.destroy((err) => {
-    if (err) {
-      console.error('Logout error:', err);
-      return res.redirect('/painter/dashboard');
-    }
-    res.clearCookie('connect.sid');
-    console.log('✅ POST Logout successful for:', userName);
-    res.redirect('/');
+    if (err) console.error('Logout destroy error (continuing):', err.message);
+    finish();
   });
-});
+}
+app.get('/index/logout', handleLogout);
+app.post('/index/logout', handleLogout);
+app.get('/logout', handleLogout);
+app.post('/logout', handleLogout);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('🚨 Server Error:', err.message);
   
   if (err.code === 'LIMIT_FILE_SIZE') {
-    req.flash('error', 'File too large. Maximum size is 2MB.');
+    req.flash('error', 'حجم الملف كبير جداً. الحد الأقصى 2 ميغابايت.');
     return res.redirect('back');
   }
   
   if (err.message.includes('image files')) {
-    req.flash('error', 'Only image files are allowed.');
+    req.flash('error', 'يُسمح بملفات الصور فقط.');
     return res.redirect('back');
   }
   
   res.status(500).render('error', {
-    title: 'Server Error',
-    message: 'Something went wrong! Please try again later.',
+    title: 'خطأ في الخادم',
+    message: 'حدث خطأ ما! يرجى المحاولة لاحقاً.',
     error: process.env.NODE_ENV === 'development' ? err : {}
   });
 });
@@ -234,8 +244,8 @@ app.use((err, req, res, next) => {
 // 404 handler
 app.use((req, res) => {
   res.status(404).render('error', {
-    title: 'Page Not Found',
-    message: 'The page you are looking for does not exist.',
+    title: 'الصفحة غير موجودة',
+    message: 'الصفحة التي تبحث عنها غير موجودة.',
     error: {}
   });
 });

@@ -1,5 +1,5 @@
 <%- include('partials/header', {
-  title: 'تم تأكيد الطلب - Paintello Pro',
+  title: 'تم تأكيد الطلب - بينتيلو برو',
   metaEventIdPageView: typeof metaEventIdPageView !== 'undefined' ? metaEventIdPageView : '',
   user: typeof user !== 'undefined' ? user : null,
   sessionPainter: typeof sessionPainter !== 'undefined' ? sessionPainter : null
@@ -19,8 +19,8 @@
 
       <div class="tracking-box">
         <p>يمكنك متابعة حالة طلبك باستخدام رقم هاتفك.</p>
-        <a href="/track-login" class="btn-track">
-          <i class="fas fa-search"></i> تتبع الطلب
+        <a href="https://wa.me/213791679611" target="_blank" rel="noopener" class="btn-track">
+          <i class="fab fa-whatsapp" aria-hidden="true"></i> تتبع طلبك عبر واتساب
         </a>
       </div>
     </div>
@@ -60,14 +60,19 @@
       <% if (typeof cartItems !== 'undefined' && cartItems.length > 0) { %>
         <hr>
         <h3>المنتجات</h3>
-        <% cartItems.forEach(item => { %>
+        <% cartItems.forEach(item => {
+             const prod = item.item || item;
+             const img = Array.isArray(prod.image) ? prod.image[0] : (prod.image || (Array.isArray(prod.images) ? prod.images[0] : '') || '/favicon/android-chrome-512x512.png');
+             const unitPrice = Number(prod.price) || 0;
+             const qty = Number(item.qty) || 1;
+        %>
           <div class="cart-item">
-            <img src="<%= item.item.image %>" alt="<%= item.item.name %>" />
+            <img src="<%= img %>" alt="<%= prod.name %>" onerror="this.style.display='none'" />
             <div>
-              <p><%= item.item.name %></p>
-              <small>الكمية: <%= item.qty %></small>
+              <p><%= prod.name %></p>
+              <small>الكمية: <%= qty %></small>
             </div>
-            <span><%= (item.item.price * item.qty).toLocaleString('ar-DZ') %> دج</span>
+            <span><%= (unitPrice * qty).toLocaleString('ar-DZ') %> دج</span>
           </div>
         <% }); %>
       <% } %>
@@ -95,10 +100,15 @@
 
     <!-- Action Buttons -->
     <div class="action-buttons">
-      <a href="/track-login" class="btn-primary">
-        <i class="fas fa-search"></i> تتبع الطلب
+      <% if (typeof trackingToken !== 'undefined' && trackingToken) { %>
+        <a href="/ar/track/order/<%= trackingToken %>" class="btn-primary">
+          <i class="fas fa-truck-fast" aria-hidden="true"></i> تتبع طلبك مباشرة
+        </a>
+      <% } %>
+      <a href="https://wa.me/213791679611" target="_blank" rel="noopener" class="btn-primary">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i> تتبع الطلب عبر واتساب
       </a>
-      <a href="/" class="btn-secondary">
+      <a href="/ar" class="btn-secondary">
         <i class="fas fa-home"></i> العودة للرئيسية
       </a>
     </div>
@@ -107,7 +117,7 @@
     <div class="help-card text-center">
       <h3>تحتاج مساعدة؟</h3>
       <p>لأي استفسار حول طلبك، لا تتردد في الاتصال بنا.</p>
-      <a href="tel:0791679611" class="btn-secondary">
+      <a href="tel:+213791679611" class="btn-secondary">
         <i class="fas fa-phone"></i> اتصل بنا
       </a>
     </div>
@@ -117,16 +127,16 @@
 <!-- Styles -->
 <style>
   :root {
-    --primary-blue: #295797;
-    --accent-blue: #1C84C1;
-    --primary-dark: #1E3F5C;
-    --bg-light: #E8EEF6;
+    --primary-blue: #2563eb;
+    --accent-blue: #0ea5e9;
+    --primary-dark: #0b1f3a;
+    --bg-light: #eff5ff;
     --bg-white: #FFFFFF;
-    --border-light: #D1DCE6;
-    --shadow-sm: 0 2px 8px rgba(41,87,151,0.08);
-    --shadow-md: 0 4px 12px rgba(41,87,151,0.12);
-    --text-dark: #2D3748;
-    --text-gray: #4A5568;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 2px 8px rgba(37, 99, 235,0.08);
+    --shadow-md: 0 4px 12px rgba(37, 99, 235,0.12);
+    --text-dark: #0f172a;
+    --text-gray: #64748b;
   }
 
   body {
@@ -345,12 +355,11 @@
         value: <%= totalPrice %>,
         currency: 'DZD',
         content_type: 'product',
-        content_ids: <%- JSON.stringify(cartItems ? cartItems.map(i => i.item._id.toString()) : []) %>,
-        contents: <%- JSON.stringify(cartItems ? cartItems.map(i => ({
-          id: i.item._id.toString(),
-          quantity: i.qty,
-          item_price: i.item.price
-        })) : []) %>
+        content_ids: <%- JSON.stringify(cartItems ? cartItems.map(i => String((i.item || i)._id || '')) : []) %>,
+        contents: <%- JSON.stringify(cartItems ? cartItems.map(i => {
+          const p = i.item || i;
+          return { id: String(p._id || ''), quantity: i.qty, item_price: p.price };
+        }) : []) %>
       }, {
         eventID: id
       });
@@ -377,12 +386,10 @@
     'event': 'purchase',
     'value': <%= totalPrice %>,
     'currency': 'DZD',
-    'items': <%- JSON.stringify(cartItems ? cartItems.map(p => ({
-      item_id: p.item._id.toString(),
-      item_name: p.item.name,
-      price: p.item.price,
-      quantity: p.qty
-    })) : []) %>
+    'items': <%- JSON.stringify(cartItems ? cartItems.map(i => {
+      const p = i.item || i;
+      return { item_id: String(p._id || ''), item_name: p.name, price: p.price, quantity: i.qty };
+    }) : []) %>
   });
 </script>
 <% } %>

@@ -7,15 +7,15 @@
 <style>
 /* ===== MODERN MUULA STYLE ===== */
 :root {
-    --primary-blue: #295797;
+    --primary-blue: #2563eb;
     --primary-green: #2F9E63;
-    --primary-light: #4A7FA8;
-    --primary-dark: #1E3F5C;
-    --text-dark: #2D3748;
+    --primary-light: #60a5fa;
+    --primary-dark: #0b1f3a;
+    --text-dark: #0f172a;
     --text-gray: #718096;
-    --bg-light: #F7FAFC;
+    --bg-light: #f4f7fb;
     --bg-white: #FFFFFF;
-    --border-light: #E2E8F0;
+    --border-light: #e2e8f0;
     --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
     --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
     --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
@@ -225,7 +225,7 @@
 /* Map Section */
 .map-section-modern {
     padding: 80px 0;
-    background: linear-gradient(135deg, #F7FAFC 0%, #FFFFFF 100%);
+    background: linear-gradient(135deg, #f4f7fb 0%, #FFFFFF 100%);
     border-top: 1px solid var(--border-light);
     border-bottom: 1px solid var(--border-light);
 }
@@ -798,7 +798,7 @@
                 </div>
                 <div class="rating-home">
                     <% for (let i = 1; i <= 5; i++) { %>
-                        <i class="fas fa-star <%= i <= Math.round(painter.rating || 0) ? 'text-warning' : 'text-muted' %>" style="color: <%= i <= Math.round(painter.rating || 0) ? '#FBBF24' : '#E2E8F0' %>;"></i>
+                        <i class="fas fa-star <%= i <= Math.round(painter.rating || 0) ? 'text-warning' : 'text-muted' %>" style="color: <%= i <= Math.round(painter.rating || 0) ? '#FBBF24' : '#e2e8f0' %>;"></i>
                     <% } %>
                     <span style="font-size: 0.7rem; color: var(--text-gray); margin-left: 4px;">(<%= (painter.rating || 0).toFixed(1) %><%= (typeof reviewCounts !== 'undefined' && reviewCounts[String(painter._id)]) ? ' · ' + reviewCounts[String(painter._id)] + ' reviews' : '' %>)</span>
                 </div>
@@ -884,7 +884,7 @@
         .filter(w => w.painters > 0)
         .map(w => ({ ...w, activity: w.painters >= 50 ? 'high' : (w.painters >= 20 ? 'medium' : 'low') }));
 
-    const markerColors = { high: '#295797', medium: '#1C84C1', low: '#B8D4E3' };
+    const markerColors = { high: '#2563eb', medium: '#0ea5e9', low: '#B8D4E3' };
     
     wilayas.forEach(w => {
         const color = markerColors[w.activity];

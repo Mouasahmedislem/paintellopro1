@@ -1,0 +1,53 @@
+<%- include('../partials/header', { title: 'إنشاء حساب عميل - بينتيلو برو' }) %>
+
+<%
+  const old = typeof oldInput !== 'undefined' && oldInput ? oldInput : {};
+%>
+
+<main id="main-content" class="container py-5" style="max-width:560px;">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></div>
+      <div>
+        <h1>إنشاء حساب عميل</h1>
+        <p>احفظ طلباتك وتابع عروض الأسعار بسهولة</p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="pp-card pp-form">
+    <form method="POST" action="/ar/account/register">
+      <div class="mb-3">
+        <label class="form-label" for="regName">الاسم الكامل</label>
+        <input type="text" class="form-control" id="regName" name="name" value="<%= old.name || '' %>" required maxlength="80" placeholder="مثال: أحمد بن محمد" autocomplete="name">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regPhone">رقم الهاتف</label>
+        <input type="tel" class="form-control" id="regPhone" name="phone" value="<%= old.phone || '' %>" required placeholder="0550123456" autocomplete="tel" style="direction:ltr;text-align:right;">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="regEmail">البريد الإلكتروني</label>
+        <input type="email" class="form-control" id="regEmail" name="email" value="<%= old.email || '' %>" required placeholder="example@mail.com" autocomplete="email" style="direction:ltr;text-align:right;">
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label" for="regPassword">كلمة المرور</label>
+          <input type="password" class="form-control" id="regPassword" name="password" required minlength="6" placeholder="6 أحرف على الأقل" autocomplete="new-password">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="regConfirm">تأكيد كلمة المرور</label>
+          <input type="password" class="form-control" id="regConfirm" name="confirmPassword" required minlength="6" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+        </div>
+      </div>
+      <button type="submit" class="pp-btn w-100"><i class="fas fa-user-plus" aria-hidden="true"></i> إنشاء الحساب</button>
+    </form>
+    <div class="text-center mt-3">
+      <span class="pp-muted">لديك حساب بالفعل؟</span>
+      <a href="/ar/account/login" class="fw-bold" style="color:#1d4ed8;">تسجيل الدخول</a>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

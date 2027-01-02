@@ -1,0 +1,83 @@
+<%- include('../partials/header', { title: 'طلبات سحب الأرباح - بينتيلو برو' }) %>
+
+<%
+  const rows = typeof payouts !== 'undefined' && Array.isArray(payouts) ? payouts : [];
+  const mLabels = typeof methodLabels !== 'undefined' ? methodLabels : { ccp: 'حساب بريدي CCP', baridimob: 'بطاقة بريدي موب', cash: 'نقداً' };
+  const sLabels = typeof statusLabels !== 'undefined' ? statusLabels : { pending: 'قيد الانتظار', paid: 'تم الدفع', rejected: 'مرفوض' };
+  const fmtDate = (d) => {
+    if (!d) return '—';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return '—'; }
+  };
+  const chipFor = (s) => s === 'paid' ? 'success' : (s === 'rejected' ? 'danger' : 'warning');
+%>
+
+<div class="container admin-page">
+  <div class="admin-head">
+    <div>
+      <h1><i class="fas fa-money-bill-transfer ms-2" aria-hidden="true"></i>طلبات سحب الأرباح</h1>
+      <p>راجع طلبات سحب الدهانين ووافق عليها أو ارفضها</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/admin/dashboard" class="btn btn-outline-light btn-sm fw-semibold">لوحة التحكم</a>
+      <a href="/admin/orders" class="btn btn-outline-light btn-sm fw-semibold">الطلبات</a>
+    </div>
+  </div>
+
+  <% const okMsgs = typeof success !== 'undefined' ? (Array.isArray(success) ? success : (success ? [success] : [])) : []; %>
+  <% const errMsgs = typeof error !== 'undefined' ? (Array.isArray(error) ? error : (error ? [error] : [])) : []; %>
+  <% if (okMsgs.length) { %><div class="alert alert-success"><%= okMsgs[0] %></div><% } %>
+  <% if (errMsgs.length) { %><div class="alert alert-danger"><%= errMsgs[0] %></div><% } %>
+
+  <div class="card">
+    <div class="card-header"><i class="fas fa-list ms-2" aria-hidden="true"></i>الطلبات (<%= rows.length %>)</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>الدهان</th>
+              <th>المبلغ</th>
+              <th>الطريقة</th>
+              <th>الحساب</th>
+              <th>التاريخ</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!rows.length) { %>
+              <tr><td colspan="7" class="text-center text-muted py-4">لا توجد طلبات سحب بعد.</td></tr>
+            <% } %>
+            <% rows.forEach(p => { const pr = p.painter || {}; %>
+              <tr>
+                <td>
+                  <strong><%= pr.name || 'دهان' %></strong>
+                  <div class="small text-muted" style="direction:ltr;text-align:right;"><%= pr.phone || '' %></div>
+                </td>
+                <td><strong style="color:#1d4ed8;"><%= Number(p.amount || 0).toLocaleString('ar-DZ') %> دج</strong></td>
+                <td><%= mLabels[p.method] || p.method %></td>
+                <td style="direction:ltr;text-align:right;"><%= p.account || '—' %></td>
+                <td><%= fmtDate(p.createdAt) %></td>
+                <td><span class="pp-chip <%= chipFor(p.status) %>"><%= sLabels[p.status] || p.status %></span></td>
+                <td style="min-width:260px;">
+                  <% if (p.status === 'pending') { %>
+                    <form method="POST" action="/admin/payouts/<%= p._id %>/status" class="d-flex flex-wrap gap-2">
+                      <input type="text" name="adminNote" class="form-control form-control-sm" style="max-width:140px;" placeholder="ملاحظة">
+                      <button type="submit" name="status" value="paid" class="btn btn-sm btn-success fw-bold">تم الدفع</button>
+                      <button type="submit" name="status" value="rejected" class="btn btn-sm btn-outline-danger fw-bold">رفض</button>
+                    </form>
+                  <% } else { %>
+                    <span class="small text-muted"><%= p.adminNote || 'تمت المعالجة' %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

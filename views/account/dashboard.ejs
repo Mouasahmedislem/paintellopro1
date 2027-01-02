@@ -1,0 +1,151 @@
+<%- include('../partials/header', { title: 'حسابي - بينتيلو برو' }) %>
+
+<%
+  const u = typeof userDoc !== 'undefined' && userDoc ? userDoc : {};
+  const sOrders = typeof storeOrders !== 'undefined' && Array.isArray(storeOrders) ? storeOrders : [];
+  const pOrders = typeof paintOrders !== 'undefined' && Array.isArray(paintOrders) ? paintOrders : [];
+  const jobList = typeof jobs !== 'undefined' && Array.isArray(jobs) ? jobs : [];
+  const qCounts = typeof quoteCounts !== 'undefined' ? quoteCounts : {};
+  const oSt = typeof orderStatusLabels !== 'undefined' ? orderStatusLabels : { pending: 'قيد الانتظار', accepted: 'مقبول', in_progress: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغى', scheduled: 'مجدول' };
+  const stSt = typeof storeStatusLabels !== 'undefined' ? storeStatusLabels : { pending: 'قيد الانتظار', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغى' };
+  const jSt = typeof jobStatusLabels !== 'undefined' ? jobStatusLabels : { open: 'مفتوح', matched: 'قيد جمع العروض', closed: 'مغلق' };
+  const svcLabels = { interior: 'دهان داخلي', exterior: 'دهان خارجي', commercial: 'تجاري', residential: 'سكني' };
+  const fmtDate = (d) => {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return ''; }
+  };
+  const chipFor = (s) => s === 'completed' || s === 'delivered' ? 'success' : (s === 'cancelled' ? 'danger' : (s === 'pending' ? 'warning' : ''));
+%>
+
+<main id="main-content" class="container py-4">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-user" aria-hidden="true"></i></div>
+      <div>
+        <h1>مرحباً، <%= u.name || 'عميل' %></h1>
+        <p>تابع طلباتك وعروض الأسعار من حسابك</p>
+      </div>
+    </div>
+    <div class="pp-actions-row">
+      <a href="/ar/post-job" class="pp-btn sm" style="background:#fff;color:#1d4ed8;box-shadow:none;"><i class="fas fa-bolt" aria-hidden="true"></i> طلب عروض أسعار</a>
+      <a href="/ar/account/logout" class="pp-btn outline sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> خروج</a>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="pp-stat-grid mb-4">
+    <div class="pp-stat">
+      <div class="pp-stat-icon"><i class="fas fa-user" aria-hidden="true"></i></div>
+      <div><strong style="font-size:1rem;"><%= u.phone || '—' %></strong><span>رقم الهاتف</span></div>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-icon"><i class="fas fa-briefcase" aria-hidden="true"></i></div>
+      <div><strong><%= pOrders.length %></strong><span>طلبات الدهان</span></div>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-icon"><i class="fas fa-box" aria-hidden="true"></i></div>
+      <div><strong><%= sOrders.length %></strong><span>طلبات المتجر</span></div>
+    </div>
+    <div class="pp-stat">
+      <div class="pp-stat-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+      <div><strong><%= jobList.length %></strong><span>طلبات عروض الأسعار</span></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="pp-card h-100">
+        <h2 class="mb-3"><i class="fas fa-paint-roller me-2 text-primary" aria-hidden="true"></i>طلبات الدهان</h2>
+        <% if (pOrders.length) { %>
+          <% pOrders.forEach(o => { const p = o.painter || {}; %>
+            <div class="pp-list-row">
+              <div>
+                <strong style="color:#0b1f3a;">طلب #<%= String(o._id).slice(-6) %></strong>
+                <div class="pp-muted" style="font-size:.82rem;"><%= svcLabels[o.serviceType] || 'دهان' %> · <%= o.wilaya || '' %> · <%= fmtDate(o.createdAt) %></div>
+                <% if (p.name) { %><div class="pp-muted" style="font-size:.8rem;">الدهان: <%= p.name %></div><% } %>
+              </div>
+              <div class="text-end">
+                <strong style="color:#1d4ed8;"><%= Number(o.totalAmount || o.budget || 0).toLocaleString('ar-DZ') %> دج</strong>
+                <div>
+                  <span class="pp-chip <%= chipFor(o.status) %>"><%= oSt[o.status] || o.status %></span>
+                  <% if (o.trackingToken) { %><a href="/ar/order/<%= o.trackingToken %>" class="pp-chip neutral">تتبع</a><% } %>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="pp-muted mb-2">لا توجد طلبات دهان بعد.</p>
+          <a href="/ar/painters" class="pp-btn outline sm"><i class="fas fa-search" aria-hidden="true"></i> ابحث عن دهان</a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="pp-card h-100">
+        <h2 class="mb-3"><i class="fas fa-bolt me-2 text-primary" aria-hidden="true"></i>طلبات عروض الأسعار</h2>
+        <% if (jobList.length) { %>
+          <% jobList.forEach(j => { const cnt = qCounts[String(j._id)] || 0; %>
+            <div class="pp-list-row">
+              <div>
+                <strong style="color:#0b1f3a;"><%= svcLabels[j.serviceType] || 'دهان' %> — <%= j.wilaya %></strong>
+                <div class="pp-muted" style="font-size:.82rem;"><%= j.area || 0 %> م² · <%= fmtDate(j.createdAt) %></div>
+                <div class="mt-1"><span class="pp-chip neutral"><%= cnt %> عرض سعر</span> <span class="pp-chip <%= j.status === 'closed' ? 'success' : 'neutral' %>"><%= jSt[j.status] || j.status %></span></div>
+              </div>
+              <div class="text-end">
+                <% if (j.trackingToken) { %>
+                  <a href="/ar/job/<%= j.trackingToken %>" class="pp-btn sm"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> العروض</a>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="pp-muted mb-2">لا توجد طلبات عروض أسعار بعد.</p>
+          <a href="/ar/post-job" class="pp-btn outline sm"><i class="fas fa-plus" aria-hidden="true"></i> احصل على 3 عروض</a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="pp-card">
+        <h2 class="mb-3"><i class="fas fa-box me-2 text-primary" aria-hidden="true"></i>طلبات المتجر</h2>
+        <% if (sOrders.length) { %>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0" style="font-size:.88rem;">
+              <thead>
+                <tr style="color:#64748b;">
+                  <th>رقم الطلب</th>
+                  <th>التاريخ</th>
+                  <th>الإجمالي</th>
+                  <th>الحالة</th>
+                  <th>التتبع</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% sOrders.forEach(o => { %>
+                  <tr>
+                    <td><strong>#<%= String(o._id).slice(-6) %></strong></td>
+                    <td><%= fmtDate(o.createdAt) %></td>
+                    <td><%= Number(o.totalWithShipping || 0).toLocaleString('ar-DZ') %> دج</td>
+                    <td><span class="pp-chip <%= chipFor(o.status) %>"><%= stSt[o.status] || o.status %></span></td>
+                    <td>
+                      <% if (o.trackingToken) { %>
+                        <a href="/ar/track/order/<%= o.trackingToken %>" class="pp-chip neutral"><i class="fas fa-truck-fast" aria-hidden="true"></i> تتبع</a>
+                      <% } else { %>—<% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="pp-muted mb-2">لا توجد طلبات متجر بعد.</p>
+          <a href="/products/ar" class="pp-btn outline sm"><i class="fas fa-store" aria-hidden="true"></i> تصفّح المتجر</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,56 +1,64 @@
-<%- include('../partials/header', { title: 'Admin Dashboard - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'لوحة تحكم الإدارة - بينتيلو برو' }) %>
+<%
+  const verifLabels = { verified: 'موثّق', pending: 'قيد المراجعة', rejected: 'مرفوض' };
+%>
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="container admin-page">
+  <div class="admin-head">
     <div>
-      <h2 class="fw-bold mb-0" style="color:#1E3F5C;">Admin Dashboard</h2>
-      <p class="text-muted small mb-0">Manage verified painters, orders, store revenue & client leads</p>
+      <h1><i class="fas fa-gauge-high ms-2" aria-hidden="true"></i>لوحة تحكم الإدارة</h1>
+      <p>إدارة الدهانين الموثّقين والطلبات وإيرادات المتجر وطلبات العملاء</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-      <a href="/admin/painters?status=pending" class="btn btn-warning rounded-pill btn-sm fw-bold">
-        <i class="fas fa-user-clock me-1"></i> Pending (<%= stats.pendingPainters || 0 %>)
+      <a href="/admin/painters?status=pending" class="btn btn-warning btn-sm fw-bold">
+        <i class="fas fa-user-clock ms-1" aria-hidden="true"></i> معلّق (<%= stats.pendingPainters || 0 %>)
       </a>
-      <a href="/admin/painters" class="btn btn-outline-primary rounded-pill btn-sm fw-semibold">Painters</a>
-      <a href="/admin/orders" class="btn btn-outline-primary rounded-pill btn-sm fw-semibold">Orders & Leads</a>
-      <a href="/admin/logout" class="btn btn-outline-danger rounded-pill btn-sm">Logout</a>
+      <a href="/admin/painters" class="btn btn-outline-light btn-sm fw-semibold">الدهانون</a>
+      <a href="/admin/orders" class="btn btn-outline-light btn-sm fw-semibold">الطلبات والعملاء</a>
+      <a href="/admin/payouts" class="btn btn-outline-light btn-sm fw-semibold">طلبات السحب</a>
+      <a href="/admin/logout" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt ms-1" aria-hidden="true"></i> خروج</a>
     </div>
   </div>
 
-  <% if (success && success.length) { %><div class="alert alert-success rounded-3"><%= success[0] %></div><% } %>
-  <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
+  <% if (success && success.length) { %><div class="alert alert-success"><%= success[0] %></div><% } %>
+  <% if (error && error.length) { %><div class="alert alert-danger"><%= error[0] %></div><% } %>
 
   <!-- KPI Cards -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Verified Painters</div>
-          <div class="fs-3 fw-bold" style="color:#295797;"><%= stats.verifiedPainters || 0 %> <small class="fs-6 text-muted">/ <%= stats.totalPainters || 0 %></small></div>
+      <div class="admin-kpi">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">الدهانون الموثّقون</div>
+          <div class="kpi-icon"><i class="fas fa-user-check" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.verifiedPainters || 0 %> <small>/ <%= stats.totalPainters || 0 %></small></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Pending Verification</div>
-          <div class="fs-3 fw-bold text-warning"><%= stats.pendingPainters || 0 %></div>
+      <div class="admin-kpi kpi-amber">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">في انتظار التحقق</div>
+          <div class="kpi-icon"><i class="fas fa-hourglass-half" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.pendingPainters || 0 %></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Open Job Requests</div>
-          <div class="fs-3 fw-bold text-success"><%= stats.openJobs || 0 %></div>
+      <div class="admin-kpi kpi-green">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">طلبات عمل مفتوحة</div>
+          <div class="kpi-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.openJobs || 0 %></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Store Revenue</div>
-          <div class="fs-3 fw-bold" style="color:#1C84C1;"><%= (stats.totalRevenue || 0).toLocaleString() %> <small class="fs-6">DZD</small></div>
+      <div class="admin-kpi kpi-cyan">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">إيرادات المتجر</div>
+          <div class="kpi-icon"><i class="fas fa-sack-dollar" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= (stats.totalRevenue || 0).toLocaleString('ar-DZ') %> <small>دج</small></div>
       </div>
     </div>
   </div>
@@ -58,35 +66,39 @@
   <!-- Marketing funnel (last 7 days) -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">New Leads (7d)</div>
-          <div class="fs-3 fw-bold text-success"><%= stats.leadsLast7Days || 0 %></div>
+      <div class="admin-kpi kpi-green">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">عملاء جدد (7 أيام)</div>
+          <div class="kpi-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.leadsLast7Days || 0 %></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Painter Orders (7d)</div>
-          <div class="fs-3 fw-bold" style="color:#295797;"><%= stats.ordersLast7Days || 0 %></div>
+      <div class="admin-kpi">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">طلبات دهانين (7 أيام)</div>
+          <div class="kpi-icon"><i class="fas fa-paint-roller" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.ordersLast7Days || 0 %></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Total Reviews</div>
-          <div class="fs-3 fw-bold text-warning"><%= stats.totalReviews || 0 %></div>
+      <div class="admin-kpi kpi-amber">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">إجمالي التقييمات</div>
+          <div class="kpi-icon"><i class="fas fa-star" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.totalReviews || 0 %></div>
       </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body">
-          <div class="small text-muted">Total Orders</div>
-          <div class="fs-3 fw-bold" style="color:#1C84C1;"><%= stats.totalOrders || 0 %></div>
+      <div class="admin-kpi kpi-cyan">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="kpi-label mb-0">إجمالي الطلبات</div>
+          <div class="kpi-icon"><i class="fas fa-receipt" aria-hidden="true"></i></div>
         </div>
+        <div class="kpi-value"><%= stats.totalOrders || 0 %></div>
       </div>
     </div>
   </div>
@@ -94,40 +106,40 @@
   <div class="row g-4">
     <!-- Recent Painters -->
     <div class="col-lg-6">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
-          <h5 class="fw-bold mb-0">Recent Painter Applications</h5>
-          <a href="/admin/painters" class="small text-decoration-none">View all</a>
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-user-pen ms-2 text-primary" aria-hidden="true"></i> أحدث طلبات انضمام الدهانين</span>
+          <a href="/admin/painters" class="small text-decoration-none fw-semibold">عرض الكل</a>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
-                <tr><th>Name</th><th>Wilaya</th><th>Status</th><th>Action</th></tr>
+                <tr><th>الاسم</th><th>الولاية</th><th>الحالة</th><th>إجراء</th></tr>
               </thead>
               <tbody>
                 <% if (!recentPainters.length) { %>
-                  <tr><td colspan="4" class="text-center text-muted py-4">No painters yet</td></tr>
+                  <tr><td colspan="4" class="text-center text-muted py-4">لا يوجد دهانون بعد</td></tr>
                 <% } %>
                 <% recentPainters.forEach(p => { %>
                   <tr>
                     <td>
-                      <div class="fw-semibold"><%= p.name %></div>
-                      <div class="small text-muted"><%= p.phone %></div>
+                      <div class="fw-bold"><%= p.name %></div>
+                      <div class="small text-muted" dir="ltr"><%= p.phone %></div>
                     </td>
                     <td><%= p.location?.wilaya || '-' %></td>
                     <td>
-                      <span class="badge rounded-pill bg-<%= p.verification?.status === 'verified' ? 'success' : p.verification?.status === 'pending' ? 'warning text-dark' : 'danger' %>">
-                        <%= p.verification?.status || 'pending' %>
+                      <span class="badge rounded-pill bg-<%= p.verification?.status === 'verified' ? 'success' : p.verification?.status === 'pending' ? 'warning' : 'danger' %>">
+                        <%= verifLabels[p.verification?.status] || 'قيد المراجعة' %>
                       </span>
                     </td>
                     <td>
                       <% if (p.verification?.status !== 'verified') { %>
                         <form action="/admin/painters/<%= p._id %>/approve" method="POST" class="d-inline">
-                          <button class="btn btn-sm btn-success rounded-pill">Approve</button>
+                          <button class="btn btn-sm btn-success rounded-pill">موافقة</button>
                         </form>
                       <% } else { %>
-                        <a href="/painters/<%= p._id %>" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill">View</a>
+                        <a href="/ar/painters/<%= p._id %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill">عرض</a>
                       <% } %>
                     </td>
                   </tr>
@@ -141,30 +153,30 @@
 
     <!-- Recent Job Requests -->
     <div class="col-lg-6">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between align-items-center">
-          <h5 class="fw-bold mb-0">Recent 3-Quote Job Leads</h5>
-          <a href="/admin/orders" class="small text-decoration-none">View all</a>
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-bolt ms-2 text-warning" aria-hidden="true"></i> أحدث طلبات العروض الثلاثة</span>
+          <a href="/admin/orders" class="small text-decoration-none fw-semibold">عرض الكل</a>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
-                <tr><th>Client</th><th>Wilaya</th><th>Area</th><th>Matches</th></tr>
+                <tr><th>العميل</th><th>الولاية</th><th>المساحة</th><th>المطابقات</th></tr>
               </thead>
               <tbody>
                 <% if (!recentJobs.length) { %>
-                  <tr><td colspan="4" class="text-center text-muted py-4">No job requests yet</td></tr>
+                  <tr><td colspan="4" class="text-center text-muted py-4">لا توجد طلبات عمل بعد</td></tr>
                 <% } %>
                 <% recentJobs.forEach(j => { %>
                   <tr>
                     <td>
-                      <div class="fw-semibold"><%= j.clientName %></div>
-                      <div class="small text-muted"><%= j.clientPhone %></div>
+                      <div class="fw-bold"><%= j.clientName %></div>
+                      <div class="small text-muted" dir="ltr"><%= j.clientPhone %></div>
                     </td>
                     <td><%= j.wilaya %></td>
-                    <td><%= j.area %> m²</td>
-                    <td><span class="badge bg-info text-dark rounded-pill"><%= (j.matchedPainters || []).length %> pros</span></td>
+                    <td><%= j.area %> م²</td>
+                    <td><span class="badge rounded-pill bg-info"><%= (j.matchedPainters || []).length %> دهان</span></td>
                   </tr>
                 <% }) %>
               </tbody>

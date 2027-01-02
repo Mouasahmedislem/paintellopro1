@@ -20,7 +20,7 @@
   "priceRange": <%- JSON.stringify(`${painter.pricePerSqm || 0} DZD/m²`) %>,
   "areaServed": {
     "@type": "AdministrativeArea",
-    "name": <%- JSON.stringify((painter.location?.wilaya || 'Algeria') + ', Algeria') %>
+    "name": <%- JSON.stringify((painter.location?.wilaya || 'الجزائر') + '، الجزائر') %>
   }<% if (profileReviewCount > 0) { %>,
   "aggregateRating": {
     "@type": "AggregateRating",
@@ -32,24 +32,24 @@
 
 <style>
 /* ===== NEW COLOR THEME =====
-   Primary Blue: #295797
-   Accent Blue:   #1C84C1
-   Light BG:      #E8EEF6
+   Primary Blue: #2563eb
+   Accent Blue:   #0ea5e9
+   Light BG:      #eff5ff
    White:         #FFFFFF
 */
 :root {
-    --primary-blue: #295797;
-    --accent-blue:  #1C84C1;
-    --primary-dark: #1E3F5C;
-    --primary-light: #4A7FA8;
-    --text-dark: #2D3748;
-    --text-gray: #4A5568;
-    --bg-light: #E8EEF6;
+    --primary-blue: #2563eb;
+    --accent-blue:  #0ea5e9;
+    --primary-dark: #0b1f3a;
+    --primary-light: #60a5fa;
+    --text-dark: #0f172a;
+    --text-gray: #64748b;
+    --bg-light: #eff5ff;
     --bg-white: #FFFFFF;
-    --border-color: #D1DCE6;
-    --shadow-sm: 0 2px 8px rgba(41, 87, 151, 0.08);
-    --shadow-md: 0 4px 12px rgba(41, 87, 151, 0.12);
-    --shadow-lg: 0 8px 24px rgba(41, 87, 151, 0.16);
+    --border-color: #e2e8f0;
+    --shadow-sm: 0 2px 8px rgba(37, 99, 235, 0.08);
+    --shadow-md: 0 4px 12px rgba(37, 99, 235, 0.12);
+    --shadow-lg: 0 8px 24px rgba(37, 99, 235, 0.16);
 }
 
 body {
@@ -210,7 +210,7 @@ body {
 }
 
 .btn-message:hover {
-    background: rgba(28, 132, 193, 0.05);
+    background: rgba(14, 165, 233, 0.05);
     border-color: var(--accent-blue);
     color: var(--accent-blue);
     text-decoration: none;
@@ -600,11 +600,11 @@ body {
 </style>
 
 <main id="main-content">
-<nav aria-label="Breadcrumb" class="container pt-3">
+<nav aria-label="مسار التنقل" class="container pt-3">
   <ol class="breadcrumb mb-0 small">
-    <li class="breadcrumb-item"><a href="/">Home</a></li>
-    <li class="breadcrumb-item"><a href="/painters">Painters</a></li>
-    <% if (painter.location?.wilaya) { %><li class="breadcrumb-item"><a href="/painters/wilaya/<%= String(painter.location.wilaya).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') %>"><%= painter.location.wilaya %></a></li><% } %>
+    <li class="breadcrumb-item"><a href="/ar">الرئيسية</a></li>
+    <li class="breadcrumb-item"><a href="/ar/painters">الدهانون</a></li>
+    <% if (painter.location?.wilaya) { %><li class="breadcrumb-item"><a href="/ar/painters?wilaya=<%= encodeURIComponent(painter.location.wilaya) %>"><%= painter.location.wilaya %></a></li><% } %>
     <li class="breadcrumb-item active" aria-current="page"><%= painter.name %></li>
   </ol>
 </nav>
@@ -615,9 +615,9 @@ body {
             <!-- Avatar -->
             <div class="avatar-modern">
                 <% if (painter.profilePicture && painter.profilePicture.url) { %>
-                    <img src="<%= painter.profilePicture.url %>" alt="<%= painter.name %> profile photo">
+                    <img src="<%= painter.profilePicture.url %>" alt="صورة <%= painter.name %>">
                 <% } else { %>
-                    <img src="https://placehold.co/300x300/295797/white?text=P" alt="No profile photo for <%= painter.name %>">
+                    <img src="https://placehold.co/300x300/0b1f3a/ffffff?text=P" alt="لا توجد صورة شخصية لـ <%= painter.name %>">
                 <% } %>
             </div>
             
@@ -626,15 +626,15 @@ body {
                 <div class="stats-modern">
                     <div class="stat-item">
                         <span class="stat-number"><%= painter.completedJobs || 0 %></span>
-                        <span class="stat-label">Jobs Done</span>
+                        <span class="stat-label">عمل منجز</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-number"><%= painter.experience || 0 %>+</span>
-                        <span class="stat-label">Years Exp</span>
+                        <span class="stat-label">سنوات خبرة</span>
                     </div>
                     <div class="stat-item">
                         <span class="stat-number"><%= (painter.rating || 0).toFixed(1) %> ★</span>
-                        <span class="stat-label">Rating</span>
+                        <span class="stat-label">التقييم</span>
                     </div>
                 </div>
                 
@@ -643,49 +643,49 @@ body {
                         <%= painter.name %>
                         <% if (painter.verification && painter.verification.status === 'verified') { %>
                             <span class="verified-badge" style="background: var(--accent-blue); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem;">
-                                <i class="fas fa-check-circle" aria-hidden="true"></i> Verified
+                                <i class="fas fa-check-circle" aria-hidden="true"></i> موثّق
                             </span>
                         <% } %>
                     </h1>
                     
                     <div class="location-modern">
                         <i class="fas fa-map-marker-alt"></i>
-                        <%= painter.location?.wilaya || 'Algeria' %>
+                        <%= painter.location?.wilaya || 'الجزائر' %>
                     </div>
                     
                     <div class="bio-text">
-                        <%= painter.bio || 'Professional painter with years of experience. Quality work guaranteed!' %>
+                        <%= painter.bio || 'دهان محترف بخبرة سنوات. جودة العمل مضمونة!' %>
                     </div>
                     
                     <div class="price-tag">
-                        <i class="fas fa-paint-roller"></i> <%= painter.pricePerSqm || 0 %> DA/m²
+                        <i class="fas fa-paint-roller"></i> <%= painter.pricePerSqm || 0 %> دج/م²
                     </div>
                     
                     <div class="availability-badge mt-2">
                         <span class="badge <%= painter.availability === 'available' ? 'bg-success' : (painter.availability === 'busy' ? 'bg-warning' : 'bg-secondary') %>">
-                            <i class="fas <%= painter.availability === 'available' ? 'fa-check-circle' : (painter.availability === 'busy' ? 'fa-clock' : 'fa-times-circle') %> me-1"></i>
-                            <%= (painter.availability || 'unavailable').charAt(0).toUpperCase() + (painter.availability || 'unavailable').slice(1) %>
+                            <i class="fas <%= painter.availability === 'available' ? 'fa-check-circle' : (painter.availability === 'busy' ? 'fa-clock' : 'fa-times-circle') %> ms-1"></i>
+                            <%= painter.availability === 'available' ? 'متاح' : (painter.availability === 'busy' ? 'مشغول' : 'غير متاح') %>
                         </span>
                     </div>
                 </div>
                 
                 <div class="action-buttons">
-                    <a href="/painters/<%= painter._id %>/order" class="btn-action btn-book" onclick="pushPainterEvent('quote_click')">
-                        <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Get Free Quote
+                    <a href="/ar/painters/<%= painter._id %>/order" class="btn-action btn-book" onclick="pushPainterEvent('quote_click')">
+                        <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> اطلب عرض سعر مجاني
                     </a>
                     <button type="button" class="btn-action btn-message" onclick="sharePainterProfile()">
-                        <i class="fas fa-share-alt" aria-hidden="true"></i> Share
+                        <i class="fas fa-share-alt" aria-hidden="true"></i> مشاركة
                     </button>
                     <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
                     <button type="button" class="btn-action btn-message" onclick="contactWhatsApp()">
-                        <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> واتساب
                     </button>
                     <% } %>
                 </div>
                 <div style="margin-top:12px; font-size:0.82rem; color:var(--text-gray); display:flex; gap:14px; flex-wrap:wrap;">
-                    <span><i class="fas fa-shield-alt" style="color:#10B981;"></i> ID-Verified Pro</span>
-                    <span><i class="fas fa-clock" style="color:var(--accent-blue);"></i> Replies within 24h</span>
-                    <span><i class="fas fa-check-double" style="color:var(--primary-blue);"></i> No obligation</span>
+                    <span><i class="fas fa-shield-alt" style="color:#10B981;" aria-hidden="true"></i> دهان موثّق بالهوية</span>
+                    <span><i class="fas fa-clock" style="color:var(--accent-blue);" aria-hidden="true"></i> يرد خلال 24 ساعة</span>
+                    <span><i class="fas fa-check-double" style="color:var(--primary-blue);" aria-hidden="true"></i> بدون أي التزام</span>
                 </div>
             </div>
         </div>
@@ -694,18 +694,18 @@ body {
 
 <!-- Tabs -->
 <div class="tabs-modern">
-    <div class="tabs-container" role="tablist" aria-label="Painter profile sections">
+    <div class="tabs-container" role="tablist" aria-label="أقسام ملف الدهان">
         <button type="button" class="tab active" data-tab="posts" role="tab" aria-selected="true" aria-controls="posts-view">
             <i class="fas fa-th" aria-hidden="true"></i>
-            <span>POSTS</span>
+            <span>المنشورات</span>
         </button>
         <button type="button" class="tab" data-tab="reviews" role="tab" aria-selected="false" aria-controls="reviews-tab">
             <i class="fas fa-star" aria-hidden="true"></i>
-            <span>REVIEWS</span>
+            <span>التقييمات</span>
         </button>
         <button type="button" class="tab" data-tab="about" role="tab" aria-selected="false" aria-controls="about-tab">
             <i class="fas fa-info-circle" aria-hidden="true"></i>
-            <span>ABOUT</span>
+            <span>حول الدهان</span>
         </button>
     </div>
 </div>
@@ -718,8 +718,13 @@ body {
     (painter.portfolio || []).forEach(project => {
         if (project.images && project.images.length) {
             project.images.forEach(img => {
-                if (img.url) allImageUrls.push(img.url);
+                if (typeof img === 'string' && img) allImageUrls.push(img);
+                else if (img && img.url) allImageUrls.push(img.url);
             });
+        } else if (project.flickrUrl) {
+            // Legacy field used by the old portfolio form (schema stripped it,
+            // but keep reading it if present in older documents).
+            allImageUrls.push(project.flickrUrl);
         }
     });
     %>
@@ -728,16 +733,16 @@ body {
         <% if (allImageUrls.length === 0) { %>
             <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
                 <i class="fas fa-camera" style="font-size: 3rem; color: var(--text-gray); margin-bottom: 20px;"></i>
-                <h3 style="color: var(--text-dark);">No Posts Yet</h3>
-                <p style="color: var(--text-gray);">This painter hasn't shared any projects.</p>
+                <h3 style="color: var(--text-dark);">لا توجد منشورات بعد</h3>
+                <p style="color: var(--text-gray);">هذا الدهان لم يشارك أي مشاريع بعد.</p>
             </div>
         <% } else { %>
             <% allImageUrls.forEach((url, index) => { %>
-                <div class="portfolio-item" tabindex="0" role="button" aria-label="View photo <%= index + 1 %> by <%= painter.name %>" onclick="openLightboxAt(<%= index %>)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightboxAt(<%= index %>)}">
-                    <img src="<%= url %>" alt="Painting project by <%= painter.name %>" loading="lazy">
+                <div class="portfolio-item" tabindex="0" role="button" aria-label="عرض الصورة <%= index + 1 %> من أعمال <%= painter.name %>" onclick="openLightboxAt(<%= index %>)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightboxAt(<%= index %>)}">
+                    <img src="<%= url %>" alt="مشروع دهان من أعمال <%= painter.name %>" loading="lazy">
                     <div class="portfolio-overlay">
                         <div class="overlay-stats">
-                            <span><i class="fas fa-expand"></i> View Photo</span>
+                            <span><i class="fas fa-expand" aria-hidden="true"></i> عرض الصورة</span>
                         </div>
                     </div>
                 </div>
@@ -750,64 +755,76 @@ body {
 <div class="reviews-section" id="reviews-tab">
     <div style="background:#fff;border:1px solid var(--border-color);border-radius:16px;padding:24px;margin-bottom:24px;">
         <h5 class="fw-bold mb-3" style="color:var(--primary-dark);">
-            <i class="fas fa-star text-warning me-2"></i>Rate &amp; Review <%= painter.name %>
+            <i class="fas fa-star text-warning me-2" aria-hidden="true"></i>قيّم وراجع <%= painter.name %>
         </h5>
-        <form action="/painters/<%= painter._id %>/reviews" method="POST">
+        <form action="/ar/painters/<%= painter._id %>/reviews" method="POST">
             <div class="row g-2 mb-2">
-                <div class="col-md-5">
-                    <label for="reviewClientName" class="visually-hidden">Your name</label>
-                    <input type="text" id="reviewClientName" name="clientName" class="form-control rounded-3" placeholder="Your name *" maxlength="80" autocomplete="name" required>
-                </div>
-                <div class="col-md-3">
-                    <label for="reviewRating" class="visually-hidden">Rating</label>
-                    <select id="reviewRating" name="rating" class="form-select rounded-3" required>
-                        <option value="5">5 ★ Excellent</option>
-                        <option value="4">4 ★ Very Good</option>
-                        <option value="3">3 ★ Good</option>
-                        <option value="2">2 ★ Fair</option>
-                        <option value="1">1 ★ Poor</option>
-                    </select>
+                <div class="col-md-4">
+                    <label for="reviewClientName" class="visually-hidden">اسمك</label>
+                    <input type="text" id="reviewClientName" name="clientName" class="form-control rounded-3" placeholder="اسمك *" maxlength="80" autocomplete="name" required>
                 </div>
                 <div class="col-md-4">
-                    <button type="submit" class="btn w-100 rounded-pill text-white fw-bold" style="background:var(--primary-blue);">
-                        Post Review
+                    <label for="reviewPhone" class="visually-hidden">رقم هاتفك (اختياري)</label>
+                    <input type="tel" id="reviewPhone" name="phone" class="form-control rounded-3" placeholder="رقم هاتفك للتوثيق (اختياري)" maxlength="20" style="direction:ltr;text-align:right;">
+                </div>
+                <div class="col-md-2">
+                    <label for="reviewRating" class="visually-hidden">التقييم</label>
+                    <select id="reviewRating" name="rating" class="form-select rounded-3" required>
+                        <option value="5">5 ★ ممتاز</option>
+                        <option value="4">4 ★ جيد جداً</option>
+                        <option value="3">3 ★ جيد</option>
+                        <option value="2">2 ★ مقبول</option>
+                        <option value="1">1 ★ ضعيف</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
+                        نشر التقييم
                     </button>
                 </div>
             </div>
-            <label for="reviewComment" class="visually-hidden">Your review</label>
-            <textarea id="reviewComment" name="comment" class="form-control rounded-3 mt-2" rows="2" maxlength="1000" placeholder="Share your experience (finish quality, cleanliness, punctuality)..." required></textarea>
+            <label for="reviewComment" class="visually-hidden">تقييمك</label>
+            <textarea id="reviewComment" name="comment" class="form-control rounded-3 mt-2" rows="2" maxlength="1000" placeholder="شاركنا تجربتك (جودة التشطيب، النظافة، الالتزام بالمواعيد)..." required></textarea>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;">
+            <p class="small text-muted mt-2 mb-0"><i class="fas fa-shield-halved me-1" aria-hidden="true"></i>أضف رقم الهاتف الذي طلبت به الخدمة ليظهر تقييمك كـ«موثّق» بعد التحقق.</p>
         </form>
     </div>
 
     <% if (profileReviews.length === 0) { %>
         <div style="text-align: center; padding: 40px 20px;">
             <i class="fas fa-star" style="font-size: 2.5rem; color: var(--text-gray); margin-bottom: 14px;"></i>
-            <h4 style="color: var(--text-dark);">No Reviews Yet</h4>
-            <p style="color: var(--text-gray);">Be the first to review <%= painter.name %>!</p>
+            <h4 style="color: var(--text-dark);">لا توجد تقييمات بعد</h4>
+            <p style="color: var(--text-gray);">كن أول من يراجع <%= painter.name %>!</p>
         </div>
     <% } else { %>
         <% profileReviews.forEach(review => { %>
             <div class="review-card">
                 <div class="review-header">
-                    <div class="review-avatar d-flex align-items-center justify-content-center fw-bold text-white" style="background:var(--primary-blue);">
-                        <%= (review.clientName || 'C').charAt(0).toUpperCase() %>
+                    <div class="review-avatar d-flex align-items-center justify-content-center fw-bold text-white">
+                        <%= (review.clientName || 'ع').charAt(0).toUpperCase() %>
                     </div>
                     <div>
                         <div class="review-user">
-                            <%= review.clientName || 'Verified Client' %>
+                            <%= review.clientName || 'عميل موثّق' %>
                             <% if (review.verified) { %>
-                                <span class="badge bg-success-subtle text-success rounded-pill ms-1" style="font-size:0.7rem;">Verified</span>
+                                <span class="badge bg-success-subtle text-success rounded-pill ms-1" style="font-size:0.7rem;">موثّق</span>
                             <% } %>
                         </div>
-                        <div class="review-date"><%= new Date(review.createdAt).toLocaleDateString() %></div>
+                        <div class="review-date"><%= new Date(review.createdAt).toLocaleDateString('ar-DZ') %></div>
                     </div>
                 </div>
-                <div class="review-stars" role="img" aria-label="Rated <%= review.rating %> out of 5 stars">
+                <div class="review-stars" role="img" aria-label="التقييم <%= review.rating %> من 5 نجوم">
                     <% for(let i = 1; i <= 5; i++) { %>
                         <i class="fas fa-star <%= i <= review.rating ? 'text-warning' : 'text-muted' %>"></i>
                     <% } %>
                 </div>
                 <div class="review-text"><%= review.comment || '' %></div>
+                <% if (review.painterReply && review.painterReply.text) { %>
+                    <div class="mt-3 p-3 rounded-4" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+                        <strong style="color:#047857;font-size:.85rem;"><i class="fas fa-reply me-1" aria-hidden="true"></i>رد الدهان:</strong>
+                        <p class="mb-0 mt-1" style="color:#166534;font-size:.88rem;line-height:1.8;"><%= review.painterReply.text %></p>
+                    </div>
+                <% } %>
             </div>
         <% }) %>
     <% } %>
@@ -817,19 +834,20 @@ body {
 <div class="about-section" id="about-tab">
     <div class="about-card">
         <div class="about-title">
-            <i class="fas fa-brush"></i> About <%= painter.name %>
+            <i class="fas fa-brush" aria-hidden="true"></i> حول <%= painter.name %>
         </div>
-        
+
         <p style="margin-bottom: 20px; line-height: 1.6;">
-            <%= painter.about || `${painter.name} is a professional painter with ${painter.experience || 'extensive'} experience in the field. Specializing in residential and commercial painting projects.` %>
+            <%= painter.about || `${painter.name} دهان محترف بخبرة ${painter.experience || 'واسعة'} في المجال، متخصص في مشاريع الدهان السكنية والتجارية.` %>
         </p>
-        
+
         <div class="about-title" style="margin-top: 30px;">
-            <i class="fas fa-tools"></i> Skills & Specialties
+            <i class="fas fa-tools" aria-hidden="true"></i> المهارات والتخصصات
         </div>
         <div class="skills-list">
             <% 
-            const skills = painter.specialization || painter.painterProfile?.skills || ['Interior Painting', 'Exterior Painting', 'Wall Finishing'];
+            const skillLabels = { interior: 'دهان داخلي', exterior: 'دهان خارجي', residential: 'سكني', commercial: 'تجاري', decorative: 'دهان ديكوري', waterproofing: 'عزل مائي' };
+            const skills = (painter.specialization || painter.painterProfile?.skills || ['دهان داخلي', 'دهان خارجي', 'تشطيب الجدران']).map(s => skillLabels[s] || s);
             skills.forEach(skill => { 
             %>
                 <span class="skill-tag"><%= skill %></span>
@@ -837,22 +855,22 @@ body {
         </div>
         
         <div class="about-title" style="margin-top: 30px;">
-            <i class="fas fa-clock"></i> Availability
+            <i class="fas fa-clock" aria-hidden="true"></i> التوفر
         </div>
-        <p><%= painter.availability === 'available' ? 'Available for new projects' : 'Currently booked, but accepting future projects' %></p>
-        
+        <p><%= painter.availability === 'available' ? 'متاح لمشاريع جديدة' : 'محجوز حالياً، لكنه يقبل مشاريع مستقبلية' %></p>
+
         <div class="about-title" style="margin-top: 30px;">
-            <i class="fas fa-phone"></i> Contact Info
+            <i class="fas fa-phone" aria-hidden="true"></i> معلومات التواصل
         </div>
         <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
         <p>
-            <i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp:
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> واتساب:
             <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" rel="noopener">
                 <%= painter.phone %>
             </a>
         </p>
         <% } else { %>
-        <p>Contact <%= painter.name %> via the <a href="/painters/<%= painter._id %>/order">free quote form</a>.</p>
+        <p>تواصل مع <%= painter.name %> عبر <a href="/ar/painters/<%= painter._id %>/order">نموذج طلب السعر المجاني</a>.</p>
         <% } %>
     </div>
 </div>
@@ -860,21 +878,21 @@ body {
 </main>
 
 <!-- Sticky mobile CTA (conversion) -->
-<div class="pp-sticky-cta" aria-label="Contact painter">
-    <a href="/painters/<%= painter._id %>/order" class="pp-cta-quote" onclick="pushPainterEvent('quote_click_sticky')"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Get Free Quote</a>
+<div class="pp-sticky-cta" aria-label="تواصل مع الدهان">
+    <a href="/ar/painters/<%= painter._id %>/order" class="pp-cta-quote" onclick="pushPainterEvent('quote_click_sticky')"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> عرض سعر مجاني</a>
     <% if (whatsappNumber && whatsappNumber.length >= 10) { %>
-    <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" rel="noopener" class="pp-cta-wa" onclick="pushPainterEvent('whatsapp_click_sticky')"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+    <a href="https://wa.me/<%= whatsappNumber %>" target="_blank" rel="noopener" class="pp-cta-wa" onclick="pushPainterEvent('whatsapp_click_sticky')"><i class="fab fa-whatsapp" aria-hidden="true"></i> واتساب</a>
     <% } %>
 </div>
 
 <!-- LIGHTBOX MODAL -->
-<div id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Project photo viewer" aria-hidden="true">
+<div id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="عارض صور المشاريع" aria-hidden="true">
     <div id="lightboxBox">
-        <img id="lightboxImg" src="" alt="Enlarged painting project photo">
-        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Close">&times;</button>
+        <img id="lightboxImg" src="" alt="صورة مشروع الدهان بالحجم الكبير">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="إغلاق">&times;</button>
         <div class="lightbox-nav">
-            <button type="button" onclick="prevLightbox()" aria-label="Previous photo">&#10094;</button>
-            <button type="button" onclick="nextLightbox()" aria-label="Next photo">&#10095;</button>
+            <button type="button" onclick="prevLightbox()" aria-label="الصورة السابقة">&#10094;</button>
+            <button type="button" onclick="nextLightbox()" aria-label="الصورة التالية">&#10095;</button>
         </div>
         <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
     </div>
@@ -1021,7 +1039,7 @@ function pushPainterEvent(eventName) {
 }
 
 function sharePainterProfile() {
-    const shareData = { title: '<%= painter.name %> — Paintello Pro', text: 'Check out painter <%= painter.name %> (<%= painter.location?.wilaya || 'Algeria' %>) on Paintello Pro', url: window.location.href };
+    const shareData = { title: <%- JSON.stringify(painter.name + ' — بينتيلو برو') %>, text: <%- JSON.stringify('تعرّف على الدهان ' + painter.name + ' (' + (painter.location?.wilaya || 'الجزائر') + ') على بينتيلو برو') %>, url: window.location.href };
     if (navigator.share) { navigator.share(shareData).catch(function(){}); }
     else { window.open('https://wa.me/?text=' + encodeURIComponent(shareData.text + ' ' + shareData.url), '_blank'); }
 }
@@ -1029,25 +1047,8 @@ function sharePainterProfile() {
 function contactWhatsApp() {
     pushPainterEvent('whatsapp_click');
     const phone = '<%= whatsappNumber %>';
-    const text = encodeURIComponent('Hello <%= painter.name %>! I found you on Paintello Pro and I\'m interested in your painting services.');
+    const text = encodeURIComponent(<%- JSON.stringify('مرحباً ' + painter.name + '! وجدتك على منصة بينتيلو برو وأرغب في الاستفسار عن خدمات الدهان.') %>);
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
-}
-
-function followPainter() {
-    fetch('/painters/<%= painter._id %>/follow', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('You are now following this painter!');
-            location.reload();
-        } else {
-            alert('Please login to follow painters');
-        }
-    })
-    .catch(error => console.error('Error:', error));
 }
 </script>
 

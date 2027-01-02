@@ -6,17 +6,17 @@
 
 <style>
   :root {
-    --primary-blue: #295797;
-    --accent-blue: #1C84C1;
-    --primary-dark: #1E3F5C;
-    --text-dark: #2D3748;
-    --text-gray: #4A5568;
-    --bg-light: #F7FAFC;
+    --primary-blue: #2563eb;
+    --accent-blue: #0ea5e9;
+    --primary-dark: #0b1f3a;
+    --text-dark: #0f172a;
+    --text-gray: #64748b;
+    --bg-light: #f4f7fb;
     --bg-white: #FFFFFF;
-    --border-light: #E2E8F0;
+    --border-light: #e2e8f0;
     --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-    --shadow-md: 0 4px 12px rgba(41,87,151,0.12);
-    --shadow-lg: 0 8px 24px rgba(41,87,151,0.16);
+    --shadow-md: 0 4px 12px rgba(37, 99, 235,0.12);
+    --shadow-lg: 0 8px 24px rgba(37, 99, 235,0.16);
     --radius-lg: 16px;
     --radius-md: 12px;
     --radius-sm: 8px;
@@ -107,7 +107,7 @@
   }
   .form-control:focus, .form-select:focus {
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 3px rgba(41,87,151,0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235,0.1);
     background: white;
   }
 
@@ -173,19 +173,7 @@
     </a>
   </div>
 
-  <!-- Alerts -->
-  <% if (success) { %>
-  <div class="alert alert-success alert-dismissible fade show" role="alert">
-    <i class="fas fa-check-circle me-2"></i><%= success %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  <% } %>
-  <% if (error) { %>
-  <div class="alert alert-danger alert-dismissible fade show" role="alert">
-    <i class="fas fa-exclamation-circle me-2"></i><%= error %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  <% } %>
+  <%- include('../partials/flash') %>
 
   <div class="row">
     <!-- Current Status Card -->
@@ -267,7 +255,7 @@
   <div class="row">
     <div class="col-lg-6 mb-4">
       <div class="card-modern">
-        <div class="card-header" style="background: #1C84C1; color: white;">
+        <div class="card-header" style="background: #0ea5e9; color: white;">
           <i class="fas fa-paint-roller me-2"></i>المهام الحالية
           <span class="badge bg-light text-dark ms-2"><%= currentJobs.length %></span>
         </div>
@@ -279,11 +267,12 @@
             </div>
           <% } else { %>
             <div class="list-group list-group-flush">
+              <% const availServiceLabels = { interior: 'دهان داخلي', exterior: 'دهان خارجي', commercial: 'تجاري', residential: 'سكني' }; %>
               <% currentJobs.forEach(job => { %>
               <div class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 class="mb-1 fw-bold"><%= job.serviceType %></h6>
-                  <small class="text-muted"><%= job.client.name %></small>
+                  <h6 class="mb-1 fw-bold"><%= availServiceLabels[job.serviceType] || job.serviceType %></h6>
+                  <small class="text-muted"><%= job.client?.name || job.guestClient?.name || 'عميل' %></small>
                 </div>
                 <span class="badge bg-primary rounded-pill">
                   <%= job.status === 'completed' ? 'مكتمل' :
@@ -315,9 +304,9 @@
             <div class="list-group list-group-flush">
               <% upcomingJobs.forEach(job => { %>
               <div class="list-group-item">
-                <h6 class="mb-1 fw-bold"><%= job.serviceType %></h6>
+                <h6 class="mb-1 fw-bold"><%= (typeof availServiceLabels !== 'undefined' ? availServiceLabels[job.serviceType] : job.serviceType) || job.serviceType %></h6>
                 <small class="text-muted">
-                  <i class="fas fa-user me-1"></i><%= job.client.name %><br>
+                  <i class="fas fa-user me-1"></i><%= job.client?.name || job.guestClient?.name || 'عميل' %><br>
                   <i class="fas fa-clock me-1"></i><%= new Date(job.scheduledDate).toLocaleDateString('ar') %>
                 </small>
               </div>

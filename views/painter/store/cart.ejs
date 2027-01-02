@@ -1,0 +1,125 @@
+<%- include('../../partials/header', { title: 'سلة متجر الدهانين - بينتيلو برو', user: painter, painter: painter }) %>
+
+<%
+  const cartItems = typeof items !== 'undefined' && Array.isArray(items) ? items : [];
+  const totalQtyNum = typeof totalQty !== 'undefined' ? totalQty : 0;
+  const totalPriceNum = typeof totalPrice !== 'undefined' ? totalPrice : 0;
+  const pDoc = typeof painterDoc !== 'undefined' && painterDoc ? painterDoc : {};
+  const waList = typeof wilayas !== 'undefined' && Array.isArray(wilayas) ? wilayas : [];
+  const defaultWilaya = (pDoc.location && pDoc.location.wilaya) || '';
+  const defaultPhone = pDoc.phone || '';
+%>
+
+<main id="main-content" class="container py-4">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-cart-shopping" aria-hidden="true"></i></div>
+      <div>
+        <h1>سلة متجر الدهانين</h1>
+        <p>أكمل طلبك للاستفادة من أسعار الأعضاء الحصرية</p>
+      </div>
+    </div>
+    <div class="pp-actions-row">
+      <a href="/painter/store" class="pp-btn outline sm"><i class="fas fa-store" aria-hidden="true"></i> متابعة التسوق</a>
+      <a href="/painter/store/orders" class="pp-btn sm"><i class="fas fa-box" aria-hidden="true"></i> طلباتي</a>
+    </div>
+  </div>
+
+  <%- include('../../partials/flash') %>
+
+  <% if (!cartItems.length) { %>
+    <div class="pp-card pp-empty">
+      <i class="fas fa-cart-plus" aria-hidden="true"></i>
+      <h3 class="mb-1">سلتك فارغة</h3>
+      <p class="mb-3">تصفّح متجر الدهانين وأضف المنتجات التي تحتاجها.</p>
+      <a href="/painter/store" class="pp-btn"><i class="fas fa-store" aria-hidden="true"></i> الذهاب إلى المتجر</a>
+    </div>
+  <% } else { %>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="pp-card">
+        <h2 class="mb-3"><i class="fas fa-basket-shopping me-2 text-primary" aria-hidden="true"></i>المنتجات (<%= totalQtyNum %>)</h2>
+        <form method="POST" action="/painter/store/cart/update">
+          <% cartItems.forEach(it => { %>
+            <div class="d-flex flex-wrap align-items-center gap-3 py-3 border-bottom">
+              <img src="<%= it.image || '/images/default-product.png' %>" alt="<%= it.name %>" class="pp-thumb">
+              <div class="flex-grow-1">
+                <strong style="color:#0b1f3a;"><%= it.name %></strong>
+                <div class="pp-muted" style="font-size:.82rem;"><%= Number(it.unitPrice || 0).toLocaleString('ar-DZ') %> دج للوحدة</div>
+              </div>
+              <div style="max-width:100px;">
+                <label class="visually-hidden" for="qty-<%= it.id %>">الكمية</label>
+                <input type="number" class="form-control form-control-sm" id="qty-<%= it.id %>" name="qtys[<%= it.id %>]" value="<%= it.qty %>" min="1" max="100">
+              </div>
+              <div class="text-end" style="min-width:90px;">
+                <strong style="color:#1d4ed8;"><%= Number(it.lineTotal || 0).toLocaleString('ar-DZ') %> دج</strong>
+              </div>
+              <button type="submit" form="remove-<%= it.id %>" class="btn btn-sm btn-outline-danger" title="إزالة" aria-label="إزالة <%= it.name %>" style="border-radius:12px;">
+                <i class="fas fa-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          <% }); %>
+          <button type="submit" class="pp-btn outline sm mt-3"><i class="fas fa-rotate" aria-hidden="true"></i> تحديث الكميات</button>
+        </form>
+        <% cartItems.forEach(it => { %>
+          <form method="POST" action="/painter/store/cart/remove" id="remove-<%= it.id %>" class="d-none">
+            <input type="hidden" name="id" value="<%= it.id %>">
+          </form>
+        <% }); %>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="pp-card pp-form">
+        <h2 class="mb-3"><i class="fas fa-truck-fast me-2 text-primary" aria-hidden="true"></i>إتمام الطلب</h2>
+        <div class="d-flex justify-content-between align-items-center p-3 rounded-4 mb-3" style="background:#eff5ff;border:1px solid #d6e4fb;">
+          <span style="font-weight:700;color:#1e3a8a;">المجموع الفرعي</span>
+          <strong style="font-size:1.3rem;color:#1d4ed8;"><%= Number(totalPriceNum || 0).toLocaleString('ar-DZ') %> دج</strong>
+        </div>
+        <form method="POST" action="/painter/store/checkout">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="storePhone">رقم الهاتف</label>
+              <input type="tel" class="form-control" id="storePhone" name="phone" value="<%= defaultPhone %>" required placeholder="0550123456">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="storeWilaya">الولاية</label>
+              <select class="form-select" id="storeWilaya" name="wilaya" required>
+                <option value="">اختر الولاية</option>
+                <% waList.forEach(w => { %>
+                  <option value="<%= w.name %>" <%= w.name === defaultWilaya ? 'selected' : '' %>><%= w.number %> - <%= w.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="storeMethod">طريقة الاستلام</label>
+              <select class="form-select" id="storeMethod" name="deliveryMethod" required>
+                <option value="delivery">توصيل إلى العنوان (600 دج)</option>
+                <option value="pickup">استلام من الفرع (مجاناً)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="storeAddress">عنوان التوصيل</label>
+              <textarea class="form-control" id="storeAddress" name="address" rows="2" placeholder="البلدية، الشارع، رقم المنزل..."></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="storePayment">طريقة الدفع</label>
+              <select class="form-select" id="storePayment" name="paymentMethod" required>
+                <option value="cod">الدفع عند الاستلام / التسليم</option>
+                <option value="transfer">تحويل بنكي / بريدي</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="storeNote">ملاحظة (اختياري)</label>
+              <input type="text" class="form-control" id="storeNote" name="note" maxlength="400" placeholder="أي تعليمات إضافية للطلب">
+            </div>
+          </div>
+          <button type="submit" class="pp-btn w-100 mt-3"><i class="fas fa-check-circle" aria-hidden="true"></i> تأكيد الطلب</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</main>
+
+<%- include('../../partials/footer') %>

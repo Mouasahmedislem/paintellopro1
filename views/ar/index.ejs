@@ -7,23 +7,24 @@
 <style>
     /* ===== COLOR THEME & SYSTEM VARIABLES ===== */
     :root {
-        --primary-blue: #295797;        /* Main brand colour */
-        --accent-blue:  #1C84C1;        /* Vibrant sky blue for accents */
-        --primary-dark: #1E3F5C;        /* Darker shade for depth */
-        --primary-light: #4A7FA8;       /* Lighter variant for gradients */
+        --primary-blue: #2563eb;        /* Main brand colour */
+        --accent-blue:  #0ea5e9;        /* Vibrant sky blue for accents */
+        --primary-dark: #0b1f3a;        /* Darker shade for depth */
+        --primary-light: #60a5fa;       /* Lighter variant for gradients */
         --text-dark: #1A202C;
         --text-gray: #718096;
-        --bg-light: #F8FAFC;            /* Page background tint */
+        --bg-light: #f8fafd;            /* Page background tint */
         --bg-white: #FFFFFF;
-        --border-light: #E2E8F0;
+        --border-light: #e2e8f0;
         --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
         --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.03);
         --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
-        --radius-lg: 16px;
-        --radius-md: 12px;
-        --radius-sm: 8px;
-        --hero-gradient-start: #295797;
-        --hero-gradient-end: #1C84C1;   /* Accent blue for gradient */
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --radius-sm: 10px;
+        --hero-gradient-start: #0E2A44;
+        --hero-gradient-mid: #2563eb;
+        --hero-gradient-end: #0ea5e9;   /* Accent blue for gradient */
     }
 
     /* Import Arabic fonts */
@@ -100,10 +101,12 @@
 
     /* ---- Hero Section ---- */
     .hero-modern {
-        background: linear-gradient(135deg, var(--hero-gradient-start) 0%, var(--hero-gradient-end) 100%);
+        background: linear-gradient(135deg, var(--hero-gradient-start) 0%, var(--hero-gradient-mid) 55%, var(--hero-gradient-end) 100%);
         position: relative;
         overflow: hidden;
-        padding: 60px 0;
+        padding: 88px 0 96px;
+        border-radius: 0 0 36px 36px;
+        box-shadow: var(--shadow-lg);
     }
     .hero-modern::before {
         content: '';
@@ -146,11 +149,12 @@
         margin-bottom: 24px;
     }
     .hero-title {
-        font-size: 3rem;
+        font-size: clamp(2.1rem, 5vw, 3.4rem);
         font-weight: 800;
         color: white;
         margin-bottom: 20px;
-        line-height: 1.3;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
     }
     .hero-title .highlight-pro {
         color: #FFD700;
@@ -324,8 +328,8 @@
         box-shadow: var(--shadow-sm);
     }
     .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
-    .legend-dot.high { background: var(--primary-blue); box-shadow: 0 0 0 3px rgba(41, 87, 151, 0.2); }
-    .legend-dot.medium { background: var(--accent-blue); box-shadow: 0 0 0 3px rgba(28, 132, 193, 0.2); }
+    .legend-dot.high { background: var(--primary-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .legend-dot.medium { background: var(--accent-blue); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2); }
     .legend-dot.low { background: #A0C4D9; }
 
     .map-stats-grid {
@@ -363,7 +367,7 @@
 
     /* ---- Modernized Products Carousel Section ---- */
     .products-section {
-        background: #F8FAFC !important;
+        background: #f8fafd !important;
         padding: 80px 0;
     }
     .section-header-with-link {
@@ -390,8 +394,8 @@
         transition: all 0.3s ease;
         padding: 8px 16px;
         border-radius: 40px;
-        background: rgba(41, 87, 151, 0.06);
-        border: 1px solid rgba(41, 87, 151, 0.1);
+        background: rgba(37, 99, 235, 0.06);
+        border: 1px solid rgba(37, 99, 235, 0.1);
     }
     .view-all-link:hover { gap: 12px; background: var(--primary-blue); color: white; }
 
@@ -669,7 +673,6 @@
 <div class="language-switcher-modern">
     <div class="container">
         <div class="language-buttons">
-            <a href="/" class="btn-lang">English</a>
             <a href="/ar" class="btn-lang active">العربية</a>
         </div>
     </div>
@@ -686,7 +689,7 @@
                 </h1>
                 <p class="hero-description">تواصل مع دهانين موثوقين عبر الجزائر. خدمة عالية الجودة، أسعار عادلة، ورضا مضمون لجميع مشاريع الدهان الخاصة بك.</p>
                 <div class="hero-buttons">
-                    <a href="/painters" class="btn-hero-primary"><i class="fas fa-search"></i> ابحث عن دهانين</a>
+                    <a href="/ar/painters" class="btn-hero-primary"><i class="fas fa-search"></i> ابحث عن دهانين</a>
                     <a href="/auth/register-painter" class="btn-hero-secondary"><i class="fas fa-brush"></i> انضم كدهان</a>
                 </div>
                 <div class="trust-badges">
@@ -801,7 +804,7 @@
         <h2>جاهز لبدء مشروع الدهان الخاص بك؟</h2>
         <p>انضم إلى آلاف العملاء الراضين والدهانين المحترفين في جميع أنحاء الجزائر اليوم.</p>
         <div class="cta-buttons">
-            <a href="/painters" class="btn-cta-light"><i class="fas fa-search"></i> ابدأ البحث الآن</a>
+            <a href="/ar/painters" class="btn-cta-light"><i class="fas fa-search"></i> ابدأ البحث الآن</a>
             <a href="/auth/register-painter" class="btn-cta-outline"><i class="fas fa-user-plus"></i> سجل حسابك مجاناً</a>
         </div>
     </div>
@@ -838,8 +841,8 @@
         // 4. دالة لتحديد لون الدائرة بناءً على مستوى النشاط
         function getColor(activity) {
             switch(activity) {
-                case 'high': return '#295797';   // الأزرق الأساسي الداكن
-                case 'medium': return '#1C84C1'; // الأزرق الفاتح
+                case 'high': return '#2563eb';   // الأزرق الأساسي الداكن
+                case 'medium': return '#0ea5e9'; // الأزرق الفاتح
                 case 'low': return '#A0C4D9';    // الأزرق الباهت للنشاط المتنامي
                 default: return '#A0C4D9';
             }
@@ -859,9 +862,9 @@
             // إضافة نافذة منبثقة (Popup) تظهر عند الضغط على الدائرة
             var popupContent = `
                 <div style="text-align: right; font-family: 'Tajawal', sans-serif; direction: rtl;">
-                    <strong style="font-size: 1.1rem; color: #1E3F5C;">ولاية ${province.name}</strong><br>
+                    <strong style="font-size: 1.1rem; color: #0b1f3a;">ولاية ${province.name}</strong><br>
                     <span style="color: #718096;">عدد الدهانين: ${province.count} محترف</span><br>
-                    <a href="/painters?wilaya=${province.name}" style="display:inline-block; margin-top: 8px; font-weight: bold; color: #1C84C1; text-decoration: none;">عرض الكل ←</a>
+                    <a href="/ar/painters?wilaya=${encodeURIComponent(province.name)}" style="display:inline-block; margin-top: 8px; font-weight: bold; color: #0ea5e9; text-decoration: none;">عرض الكل ←</a>
                 </div>
             `;
             marker.bindPopup(popupContent);

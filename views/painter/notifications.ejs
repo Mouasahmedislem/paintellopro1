@@ -1,0 +1,57 @@
+<%- include('../partials/header', { title: 'الإشعارات - بينتيلو برو', user: painter, painter: painter }) %>
+
+<%
+  const notifList = typeof notifications !== 'undefined' && Array.isArray(notifications) ? notifications : [];
+  const typeIcons = { order: 'fa-briefcase', lead: 'fa-bolt', quote: 'fa-file-invoice-dollar', review: 'fa-star', payout: 'fa-wallet', system: 'fa-bell' };
+  const typeLabels = { order: 'طلب', lead: 'فرصة عمل', quote: 'عرض سعر', review: 'تقييم', payout: 'سحب أرباح', system: 'نظام' };
+  const fmtDate = (d) => {
+    if (!d) return '';
+    try { return new Date(d).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  };
+%>
+
+<main id="main-content" class="container py-4">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-bell" aria-hidden="true"></i></div>
+      <div>
+        <h1>الإشعارات</h1>
+        <p>تابع آخر الطلبات والعروض والتقييمات الخاصة بك</p>
+      </div>
+    </div>
+    <div class="pp-actions-row">
+      <a href="/painter/dashboard" class="pp-btn outline sm"><i class="fas fa-arrow-right" aria-hidden="true"></i> لوحة التحكم</a>
+      <a href="/painter/orders" class="pp-btn sm"><i class="fas fa-briefcase" aria-hidden="true"></i> الطلبات</a>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <% if (notifList.length) { %>
+    <div class="pp-card">
+      <% notifList.forEach(n => { %>
+        <a href="<%= n.link || '/painter/dashboard' %>" class="pp-notif-item <%= n.read ? '' : 'unread' %>">
+          <div class="pp-notif-icon"><i class="fas <%= typeIcons[n.type] || 'fa-bell' %>" aria-hidden="true"></i></div>
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <strong><%= n.title %></strong>
+              <span class="pp-chip neutral"><%= typeLabels[n.type] || 'إشعار' %></span>
+              <% if (!n.read) { %><span class="pp-chip warning">جديد</span><% } %>
+            </div>
+            <% if (n.body) { %><p><%= n.body %></p><% } %>
+            <small><i class="far fa-clock me-1" aria-hidden="true"></i><%= fmtDate(n.createdAt) %></small>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="pp-card pp-empty">
+      <i class="fas fa-bell-slash" aria-hidden="true"></i>
+      <h3 class="mb-1">لا توجد إشعارات بعد</h3>
+      <p class="mb-0">ستظهر هنا الطلبات الجديدة والعروض والتقييمات بمجرد وصولها.</p>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/footer') %>

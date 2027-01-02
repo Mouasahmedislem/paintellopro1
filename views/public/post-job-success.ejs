@@ -1,18 +1,24 @@
-<%- include('../partials/header', { title: 'Your Matched Painters - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'أفضل الدهانين المطابقين لطلبك - بينتيلو برو' }) %>
+<%
+  const serviceLabels = {
+    interior: 'دهان داخلي',
+    exterior: 'دهان خارجي / واجهات',
+    residential: 'شقة أو منزل كامل',
+    commercial: 'محل / مكتب / مشروع تجاري'
+  };
+  const serviceLabel = serviceLabels[job.serviceType] || 'دهان';
+%>
 
 <main id="main-content" class="container py-5">
-  <div class="text-center mb-5">
-    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-         style="width:68px;height:68px;background:#ECFDF5;color:#10B981;font-size:2rem;">
-      <i class="fas fa-check"></i>
-    </div>
-    <h1 class="fw-bold mb-2" style="color:#1E3F5C;">Your Job Request Is Live!</h1>
-    <p class="text-muted mb-0">
-      We saved your <strong><%= job.area %> m² <%= job.serviceType %></strong> project in <strong><%= job.wilaya %></strong>.
+  <div class="status-card mb-5">
+    <div class="success-icon"><i class="fas fa-check" aria-hidden="true"></i></div>
+    <h1>تم نشر طلبك بنجاح!</h1>
+    <p class="mb-0">
+      حفظنا مشروعك بمساحة <strong><%= job.area %> م²</strong> (<%= serviceLabel %>) في <strong><%= job.wilaya %></strong>.
       <% if (matchedPainters.length) { %>
-        Here are your top <strong><%= matchedPainters.length %></strong> verified matches — reach out directly or wait for our team's follow-up.
+        إليك أفضل <strong><%= matchedPainters.length %></strong> دهانين موثّقين مطابقين لطلبك — تواصل معهم مباشرة أو انتظر متابعة فريقنا.
       <% } else { %>
-        We are reviewing painters available near <strong><%= job.wilaya %></strong> and will contact you shortly on <strong><%= job.clientPhone %></strong>.
+        نراجع حالياً الدهانين المتاحين قرب <strong><%= job.wilaya %></strong> وسنتواصل معك قريباً على الرقم <strong><%= job.clientPhone %></strong>.
       <% } %>
     </p>
   </div>
@@ -20,32 +26,32 @@
   <% if (matchedPainters.length) { %>
     <div class="row g-4 justify-content-center mb-5">
       <% matchedPainters.forEach(p => { %>
-        <div class="col-md-4">
-          <div class="card border-0 shadow-sm rounded-4 h-100 text-center p-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="painter-card-modern h-100 text-center p-4">
             <% if (p.profilePicture?.url) { %>
-              <img src="<%= p.profilePicture.url %>" alt="<%= p.name %>" loading="lazy" class="rounded-circle mx-auto mb-3" style="width:86px;height:86px;object-fit:cover;border:3px solid #295797;">
+              <img src="<%= p.profilePicture.url %>" alt="<%= p.name %>" loading="lazy" class="rounded-circle mx-auto mb-3" style="width:92px;height:92px;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #dbeafe;">
             <% } else { %>
-              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center text-white" style="width:86px;height:86px;background:#295797;font-size:1.8rem;">
-                <i class="fas fa-brush"></i>
+              <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center text-white" style="width:92px;height:92px;background:var(--gradient-primary);font-size:1.9rem;box-shadow:0 0 0 3px #dbeafe;">
+                <i class="fas fa-brush" aria-hidden="true"></i>
               </div>
             <% } %>
-            <h5 class="fw-bold mb-1">
+            <h2 class="painter-name-modern h5 mb-1">
               <%= p.name %>
-              <i class="fas fa-check-circle text-primary small ms-1" title="ID Verified"></i>
-            </h5>
+              <i class="fas fa-check-circle text-primary small" title="موثّق بالهوية" aria-label="موثّق بالهوية"></i>
+            </h2>
             <div class="small text-muted mb-2">
-              <i class="fas fa-map-marker-alt me-1"></i><%= p.location?.wilaya || job.wilaya %> ·
-              <i class="fas fa-star text-warning me-1"></i><%= (p.rating || 0).toFixed(1) %>
+              <i class="fas fa-map-marker-alt ms-1" aria-hidden="true"></i><%= p.location?.wilaya || job.wilaya %> ·
+              <i class="fas fa-star text-warning ms-1" aria-hidden="true"></i><%= (p.rating || 0).toFixed(1) %>
             </div>
-            <div class="fw-bold mb-3" style="color:#295797;">
-              <%= p.pricePerSqm || 0 %> DA/m²
+            <div class="price-modern mb-3">
+              <%= p.pricePerSqm || 0 %> دج/م²
               <% if (p.pricePerSqm && job.area) { %>
-                <div class="small text-muted fw-normal">Est. <%= (p.pricePerSqm * job.area).toLocaleString() %> DZD</div>
+                <div class="small text-muted fw-normal">تقديري: <%= (p.pricePerSqm * job.area).toLocaleString('ar-DZ') %> دج</div>
               <% } %>
             </div>
             <div class="d-grid gap-2 mt-auto">
-              <a href="/painters/<%= p._id %>/order" class="btn btn-primary rounded-pill fw-bold" style="background:#295797;border:none;">Request Quote</a>
-              <a href="/painters/<%= p._id %>" class="btn btn-outline-secondary rounded-pill btn-sm">View Profile</a>
+              <a href="/ar/painters/<%= p._id %>/order" class="btn btn-primary rounded-pill fw-bold">اطلب عرض سعر</a>
+              <a href="/ar/painters/<%= p._id %>" class="btn btn-outline-primary rounded-pill btn-sm fw-semibold">عرض الملف الشخصي</a>
             </div>
           </div>
         </div>
@@ -53,9 +59,12 @@
     </div>
   <% } %>
 
-  <div class="text-center">
-    <a href="/painters" class="btn btn-outline-primary rounded-pill px-4 me-2">Browse All Painters</a>
-    <a href="/calculator" class="btn btn-outline-secondary rounded-pill px-4">Open Paint Calculator</a>
+  <div class="d-flex gap-2 justify-content-center flex-wrap">
+    <% if (typeof trackingUrl !== 'undefined' && trackingUrl) { %>
+      <a href="<%= trackingUrl %>" class="btn btn-primary rounded-pill px-4 fw-bold"><i class="fas fa-file-invoice-dollar me-1" aria-hidden="true"></i> متابعة عروض الأسعار</a>
+    <% } %>
+    <a href="/ar/painters" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">تصفّح جميع الدهانين</a>
+    <a href="/ar/calculator" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold">افتح حاسبة الدهان</a>
   </div>
 </main>
 

@@ -1,49 +1,81 @@
-<%- include('../partials/header', { title: 'Orders & Leads - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'الطلبات والعملاء - بينتيلو برو' }) %>
+<%
+  const orderStatusLabels = {
+    pending: 'قيد الانتظار',
+    accepted: 'مقبول',
+    in_progress: 'قيد التنفيذ',
+    completed: 'مكتمل',
+    cancelled: 'ملغى',
+    scheduled: 'مجدول'
+  };
+  const storeStatusLabels = {
+    pending: 'قيد الانتظار',
+    confirmed: 'مؤكد',
+    shipped: 'تم الشحن',
+    delivered: 'تم التوصيل',
+    cancelled: 'ملغى'
+  };
+  const paymentLabels = {
+    cod: 'الدفع عند الاستلام',
+    chargily: 'CIB / الذهبية',
+    paid: 'مدفوع',
+    pending: 'قيد الدفع',
+    failed: 'فشل'
+  };
+  const serviceLabels = {
+    interior: 'دهان داخلي',
+    exterior: 'دهان خارجي',
+    residential: 'سكني',
+    commercial: 'تجاري'
+  };
+%>
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="container admin-page">
+  <div class="admin-head">
     <div>
-      <h2 class="fw-bold mb-0" style="color:#1E3F5C;">Orders & Job Leads</h2>
-      <p class="text-muted small mb-0">Track store orders, direct painter bookings, and 3-quote job requests</p>
+      <h1><i class="fas fa-clipboard-list ms-2" aria-hidden="true"></i>الطلبات وطلبات العمل</h1>
+      <p>تابع طلبات المتجر، وحجوزات الدهانين المباشرة، وطلبات العروض الثلاثة</p>
     </div>
-    <div class="d-flex gap-2">
-      <a href="/admin/dashboard" class="btn btn-outline-secondary rounded-pill btn-sm">Dashboard</a>
-      <a href="/admin/painters" class="btn btn-outline-primary rounded-pill btn-sm">Painters</a>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/admin/dashboard" class="btn btn-outline-light btn-sm fw-semibold">لوحة التحكم</a>
+      <a href="/admin/painters" class="btn btn-outline-light btn-sm fw-semibold">الدهانون</a>
+      <a href="/admin/payouts" class="btn btn-outline-light btn-sm fw-semibold">طلبات السحب</a>
     </div>
   </div>
 
-  <% if (success && success.length) { %><div class="alert alert-success rounded-3"><%= success[0] %></div><% } %>
-  <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
+  <% if (success && success.length) { %><div class="alert alert-success"><%= success[0] %></div><% } %>
+  <% if (error && error.length) { %><div class="alert alert-danger"><%= error[0] %></div><% } %>
 
   <!-- 3-Quote Job Requests -->
-  <div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-0 pt-3">
-      <h5 class="fw-bold mb-0"><i class="fas fa-bolt text-warning me-2"></i>Post-a-Job Leads (<%= jobRequests.length %>)</h5>
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="fas fa-bolt text-warning ms-2" aria-hidden="true"></i>طلبات العروض الثلاثة (<%= jobRequests.length %>)
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
-            <tr><th>Client</th><th>Wilaya</th><th>Service / Area</th><th>Matched Painters</th><th>Date</th></tr>
+            <tr><th>العميل</th><th>الولاية</th><th>الخدمة / المساحة</th><th>الدهانون المطابقون</th><th>التاريخ</th></tr>
           </thead>
           <tbody>
             <% if (!jobRequests.length) { %>
-              <tr><td colspan="5" class="text-center text-muted py-3">No job requests yet.</td></tr>
+              <tr><td colspan="5" class="text-center text-muted py-4">لا توجد طلبات عمل بعد.</td></tr>
             <% } %>
             <% jobRequests.forEach(j => { %>
               <tr>
                 <td>
-                  <div class="fw-semibold"><%= j.clientName %></div>
-                  <div class="small text-muted"><%= j.clientPhone %></div>
+                  <div class="fw-bold"><%= j.clientName %></div>
+                  <div class="small text-muted" dir="ltr"><%= j.clientPhone %></div>
                 </td>
                 <td><%= j.wilaya %></td>
-                <td><%= j.serviceType %> · <%= j.area %> m²</td>
+                <td><%= serviceLabels[j.serviceType] || j.serviceType %> · <%= j.area %> م²</td>
                 <td>
+                  <% if (!(j.matchedPainters || []).length) { %><span class="text-muted small">لا يوجد بعد</span><% } %>
                   <% (j.matchedPainters || []).forEach(p => { %>
-                    <span class="badge bg-light text-dark border me-1"><%= p.name %></span>
+                    <span class="badge bg-light text-dark border ms-1"><%= p.name %></span>
                   <% }) %>
                 </td>
-                <td class="small text-muted"><%= new Date(j.createdAt).toLocaleDateString() %></td>
+                <td class="small text-muted"><%= new Date(j.createdAt).toLocaleDateString('ar-DZ') %></td>
               </tr>
             <% }) %>
           </tbody>
@@ -53,37 +85,37 @@
   </div>
 
   <!-- Direct Painter Orders -->
-  <div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-header bg-white border-0 pt-3">
-      <h5 class="fw-bold mb-0"><i class="fas fa-paint-roller text-primary me-2"></i>Direct Painter Orders (<%= painterOrders.length %>)</h5>
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="fas fa-paint-roller text-primary ms-2" aria-hidden="true"></i>طلبات الدهانين المباشرة (<%= painterOrders.length %>)
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
-            <tr><th>Client</th><th>Painter</th><th>Area / Total</th><th>Commission</th><th>Status</th></tr>
+            <tr><th>العميل</th><th>الدهان</th><th>المساحة / الإجمالي</th><th>العمولة</th><th>الحالة</th></tr>
           </thead>
           <tbody>
             <% if (!painterOrders.length) { %>
-              <tr><td colspan="5" class="text-center text-muted py-3">No direct orders yet.</td></tr>
+              <tr><td colspan="5" class="text-center text-muted py-4">لا توجد طلبات مباشرة بعد.</td></tr>
             <% } %>
             <% painterOrders.forEach(o => { %>
               <tr>
                 <td>
-                  <div class="fw-semibold"><%= o.guestClient?.name || 'Registered User' %></div>
-                  <div class="small text-muted"><%= o.guestClient?.phone || '' %> · <%= o.wilaya %></div>
+                  <div class="fw-bold"><%= o.guestClient?.name || 'مستخدم مسجّل' %></div>
+                  <div class="small text-muted"><span dir="ltr"><%= o.guestClient?.phone || '' %></span> · <%= o.wilaya %></div>
                 </td>
                 <td><%= o.painter?.name || '-' %></td>
-                <td><%= o.area %> m² · <%= (o.totalAmount || 0).toLocaleString() %> DZD</td>
-                <td><%= (o.commission || 0).toLocaleString() %> DZD</td>
+                <td><%= o.area %> م² · <%= (o.totalAmount || 0).toLocaleString('ar-DZ') %> دج</td>
+                <td><%= (o.commission || 0).toLocaleString('ar-DZ') %> دج</td>
                 <td>
                   <form action="/admin/painter-orders/<%= o._id %>/status" method="POST" class="d-flex gap-1">
-                    <select name="status" class="form-select form-select-sm" style="width:130px;">
-                      <% ['pending','accepted','in_progress','completed','cancelled'].forEach(st => { %>
-                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                    <select name="status" class="form-select form-select-sm" style="width:140px;" aria-label="حالة الطلب">
+                      <% ['pending','accepted','in_progress','completed','cancelled','scheduled'].forEach(st => { %>
+                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= orderStatusLabels[st] || st %></option>
                       <% }) %>
                     </select>
-                    <button class="btn btn-sm btn-outline-primary rounded-pill">Save</button>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill">حفظ</button>
                   </form>
                 </td>
               </tr>
@@ -95,40 +127,40 @@
   </div>
 
   <!-- Store Orders -->
-  <div class="card border-0 shadow-sm rounded-4">
-    <div class="card-header bg-white border-0 pt-3">
-      <h5 class="fw-bold mb-0"><i class="fas fa-shopping-bag text-success me-2"></i>Store Product Orders (<%= storeOrders.length %>)</h5>
+  <div class="card">
+    <div class="card-header">
+      <i class="fas fa-shopping-bag text-success ms-2" aria-hidden="true"></i>طلبات منتجات المتجر (<%= storeOrders.length %>)
     </div>
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
-            <tr><th>Customer</th><th>City</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+            <tr><th>العميل</th><th>المدينة</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th></tr>
           </thead>
           <tbody>
             <% if (!storeOrders.length) { %>
-              <tr><td colspan="5" class="text-center text-muted py-3">No store orders yet.</td></tr>
+              <tr><td colspan="5" class="text-center text-muted py-4">لا توجد طلبات متجر بعد.</td></tr>
             <% } %>
             <% storeOrders.forEach(o => { %>
               <tr>
                 <td>
-                  <div class="fw-semibold"><%= o.guest?.firstName %> <%= o.guest?.lastName %></div>
-                  <div class="small text-muted"><%= o.guest?.numero %></div>
+                  <div class="fw-bold"><%= o.guest?.firstName %> <%= o.guest?.lastName %></div>
+                  <div class="small text-muted" dir="ltr"><%= o.guest?.numero %></div>
                 </td>
                 <td><%= o.guest?.city %></td>
-                <td><%= (o.totalWithShipping || 0).toLocaleString() %> DZD</td>
+                <td><%= (o.totalWithShipping || 0).toLocaleString('ar-DZ') %> دج</td>
                 <td>
-                  <span class="badge bg-light text-dark border"><%= o.paymentMethod %></span>
-                  <span class="badge bg-<%= o.paymentStatus === 'paid' ? 'success' : 'secondary' %>"><%= o.paymentStatus %></span>
+                  <span class="badge bg-light text-dark"><%= paymentLabels[o.paymentMethod] || o.paymentMethod %></span>
+                  <span class="badge bg-<%= o.paymentStatus === 'paid' ? 'success' : 'secondary' %>"><%= paymentLabels[o.paymentStatus] || o.paymentStatus %></span>
                 </td>
                 <td>
                   <form action="/admin/store-orders/<%= o._id %>/status" method="POST" class="d-flex gap-1">
-                    <select name="status" class="form-select form-select-sm" style="width:130px;">
+                    <select name="status" class="form-select form-select-sm" style="width:140px;" aria-label="حالة الطلب">
                       <% ['pending','confirmed','shipped','delivered','cancelled'].forEach(st => { %>
-                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                        <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= storeStatusLabels[st] || st %></option>
                       <% }) %>
                     </select>
-                    <button class="btn btn-sm btn-outline-primary rounded-pill">Save</button>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill">حفظ</button>
                   </form>
                 </td>
               </tr>

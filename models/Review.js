@@ -41,6 +41,11 @@ const reviewSchema = new mongoose.Schema({
     type: String,
     enum: ['published', 'pending', 'hidden'],
     default: 'published'
+  },
+  // Painter's public reply to the review
+  painterReply: {
+    text: { type: String, trim: true, maxlength: 600 },
+    at: Date
   }
 }, { timestamps: true });
 

@@ -59,6 +59,14 @@ const productOrderSchema = new mongoose.Schema({
     default: 'pending'
   },
 
+  // Public tracking token for client order lookup (/ar/track/order/:token)
+  trackingToken: {
+    type: String,
+    index: true,
+    unique: true,
+    sparse: true
+  },
+
   // Meta for Pixel
   metaUserData: {
     type: mongoose.Schema.Types.Mixed

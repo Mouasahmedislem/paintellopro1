@@ -31,18 +31,18 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
   .ar-calc-wrap { font-family: 'Tajawal', 'Cairo', sans-serif; direction: rtl; text-align: right; }
-  .calc-hero { background: linear-gradient(135deg, #1E3F5C 0%, #295797 55%, #1C84C1 100%); padding: 40px 0 68px; color: #fff; text-align: center; }
+  .calc-hero { background: linear-gradient(135deg, #0b1f3a 0%, #2563eb 55%, #0ea5e9 100%); padding: 40px 0 68px; color: #fff; text-align: center; }
   .calc-shell { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
   .calc-grid { display: grid; grid-template-columns: 1fr 380px; gap: 28px; margin-top: -38px; margin-bottom: 48px; align-items: start; }
   @media (max-width: 991px) { .calc-grid { grid-template-columns: 1fr; } }
-  .calc-card, .result-card { background: #fff; border-radius: 22px; padding: 28px; box-shadow: 0 14px 36px rgba(30,63,92,0.1); border: 1px solid #D7E2EE; }
+  .calc-card, .result-card { background: #fff; border-radius: 22px; padding: 28px; box-shadow: 0 14px 36px rgba(11, 31, 58,0.1); border: 1px solid #dbe6f5; }
   .result-card { position: sticky; top: 24px; }
-  .calc-card .form-label { font-weight: 700; color: #1E3F5C; font-size: 0.9rem; }
-  .calc-card .form-control, .calc-card .form-select { border-radius: 12px; border: 1.5px solid #D7E2EE; padding: 10px 14px; }
+  .calc-card .form-label { font-weight: 700; color: #0b1f3a; font-size: 0.9rem; }
+  .calc-card .form-control, .calc-card .form-select { border-radius: 12px; border: 1.5px solid #dbe6f5; padding: 10px 14px; }
   .metric-box { background: #F4F8FC; border: 1px solid #D7E5F5; border-radius: 16px; padding: 16px; text-align: center; }
-  .metric-box strong { display: block; font-size: 1.55rem; font-weight: 800; color: #295797; }
+  .metric-box strong { display: block; font-size: 1.55rem; font-weight: 800; color: #2563eb; }
   .metric-box span { font-size: 0.82rem; color: #64748B; }
-  .cost-highlight { background: linear-gradient(135deg, #295797, #1C84C1); color: #fff; border-radius: 16px; padding: 18px 20px; margin: 18px 0; }
+  .cost-highlight { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; border-radius: 16px; padding: 18px 20px; margin: 18px 0; }
 </style>
 
 <main id="main-content" class="ar-calc-wrap">
@@ -59,7 +59,7 @@
   <div class="calc-shell">
     <div class="calc-grid">
       <div class="calc-card">
-        <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-ruler-combined ms-2 text-primary"></i>أبعاد الغرفة</h5>
+        <h5 class="fw-bold mb-3" style="color:#0b1f3a;"><i class="fas fa-ruler-combined ms-2 text-primary"></i>أبعاد الغرفة</h5>
         <div class="row g-3 mb-4">
           <div class="col-md-4">
             <label for="length" class="form-label">الطول (م)</label>
@@ -75,7 +75,7 @@
           </div>
         </div>
 
-        <h5 class="fw-bold mb-3" style="color:#1E3F5C;"><i class="fas fa-sliders-h ms-2 text-primary"></i>تفاصيل إضافية</h5>
+        <h5 class="fw-bold mb-3" style="color:#0b1f3a;"><i class="fas fa-sliders-h ms-2 text-primary"></i>تفاصيل إضافية</h5>
         <div class="row g-3 mb-4">
           <div class="col-md-4">
             <label for="doors" class="form-label">عدد الأبواب</label>
@@ -90,7 +90,7 @@
             <input type="number" id="rooms" class="form-control" value="1" min="1">
           </div>
           <div class="col-md-6">
-            <label for="coats" class="form-label">عدد الطبقات (Kouche)</label>
+            <label for="coats" class="form-label">عدد الطبقات (الكوش)</label>
             <select id="coats" class="form-select">
               <option value="1">طبقة واحدة (تجديد)</option>
               <option value="2" selected>طبقتان (مستحسن)</option>
@@ -122,7 +122,7 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-4 border" style="background:#F8FAFC;">
+        <div class="p-3 rounded-4 border" style="background:#f8fafd;">
           <div class="row g-2 align-items-center">
             <div class="col-md-7">
               <label for="calcWilaya" class="form-label mb-1">اختر ولايتك لرؤية الدهانين الموثوقين:</label>
@@ -134,7 +134,7 @@
               </select>
             </div>
             <div class="col-md-5 d-grid align-self-end">
-              <a id="findProsBtn" href="/ar/painters" class="btn btn-primary rounded-pill py-2 fw-bold" style="background:#295797;border:none;">
+              <a id="findProsBtn" href="/ar/painters" class="btn btn-primary rounded-pill py-2 fw-bold" style="background:#2563eb;border:none;">
                 <i class="fas fa-search ms-1"></i> عرض الدهانين
               </a>
             </div>
@@ -143,7 +143,7 @@
       </div>
 
       <aside class="result-card" aria-live="polite" aria-label="النتيجة التقديرية">
-        <h5 class="fw-bold mb-3" style="color:#1E3F5C;">النتيجة التقديرية</h5>
+        <h5 class="fw-bold mb-3" style="color:#0b1f3a;">النتيجة التقديرية</h5>
         <div class="row g-2 mb-3">
           <div class="col-6"><div class="metric-box"><strong id="outArea">0 م²</strong><span>المساحة القابلة للطلاء</span></div></div>
           <div class="col-6"><div class="metric-box"><strong id="outPaintL">0 لتر</strong><span>الصباغة النهائية</span></div></div>
@@ -170,7 +170,7 @@
 
     <% if (products && products.length) { %>
       <section class="mb-5">
-        <h4 class="fw-bold mb-3" style="color:#1E3F5C;">منتجات موصى بها لمشروعك</h4>
+        <h4 class="fw-bold mb-3" style="color:#0b1f3a;">منتجات موصى بها لمشروعك</h4>
         <div class="row g-3">
           <% products.forEach(p => { %>
             <div class="col-6 col-md-3">

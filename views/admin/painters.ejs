@@ -1,89 +1,92 @@
-<%- include('../partials/header', { title: 'Manage Painters - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'إدارة الدهانين - بينتيلو برو' }) %>
+<%
+  const verifLabels = { verified: 'موثّق', pending: 'قيد المراجعة', rejected: 'مرفوض' };
+%>
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="container admin-page">
+  <div class="admin-head">
     <div>
-      <h2 class="fw-bold mb-0" style="color:#1E3F5C;">Manage Painters</h2>
-      <p class="text-muted small mb-0">Review ID cards, approve applications, or toggle active accounts</p>
+      <h1><i class="fas fa-users-gear ms-2" aria-hidden="true"></i>إدارة الدهانين</h1>
+      <p>راجع بطاقات التعريف، وافق على الطلبات، أو فعّل/عطّل الحسابات</p>
     </div>
-    <div class="d-flex gap-2">
-      <a href="/admin/dashboard" class="btn btn-outline-secondary rounded-pill btn-sm">Dashboard</a>
-      <a href="/admin/orders" class="btn btn-outline-primary rounded-pill btn-sm">Orders & Leads</a>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/admin/dashboard" class="btn btn-outline-light btn-sm fw-semibold">لوحة التحكم</a>
+      <a href="/admin/orders" class="btn btn-outline-light btn-sm fw-semibold">الطلبات والعملاء</a>
     </div>
   </div>
 
-  <% if (success && success.length) { %><div class="alert alert-success rounded-3"><%= success[0] %></div><% } %>
-  <% if (warning && warning.length) { %><div class="alert alert-warning rounded-3"><%= warning[0] %></div><% } %>
-  <% if (info && info.length) { %><div class="alert alert-info rounded-3"><%= info[0] %></div><% } %>
-  <% if (error && error.length) { %><div class="alert alert-danger rounded-3"><%= error[0] %></div><% } %>
+  <% if (success && success.length) { %><div class="alert alert-success"><%= success[0] %></div><% } %>
+  <% if (warning && warning.length) { %><div class="alert alert-warning"><%= warning[0] %></div><% } %>
+  <% if (info && info.length) { %><div class="alert alert-info"><%= info[0] %></div><% } %>
+  <% if (error && error.length) { %><div class="alert alert-danger"><%= error[0] %></div><% } %>
 
   <!-- Status Filter Tabs -->
   <div class="d-flex gap-2 mb-3 flex-wrap">
-    <a href="/admin/painters?status=all" class="btn btn-sm rounded-pill <%= status === 'all' ? 'btn-primary' : 'btn-outline-secondary' %>">All</a>
-    <a href="/admin/painters?status=pending" class="btn btn-sm rounded-pill <%= status === 'pending' ? 'btn-warning' : 'btn-outline-secondary' %>">Pending</a>
-    <a href="/admin/painters?status=verified" class="btn btn-sm rounded-pill <%= status === 'verified' ? 'btn-success' : 'btn-outline-secondary' %>">Verified</a>
-    <a href="/admin/painters?status=rejected" class="btn btn-sm rounded-pill <%= status === 'rejected' ? 'btn-danger' : 'btn-outline-secondary' %>">Rejected</a>
+    <a href="/admin/painters?status=all" class="btn btn-sm rounded-pill <%= status === 'all' ? 'btn-primary' : 'btn-outline-secondary' %>">الكل</a>
+    <a href="/admin/painters?status=pending" class="btn btn-sm rounded-pill <%= status === 'pending' ? 'btn-warning' : 'btn-outline-secondary' %>">قيد المراجعة</a>
+    <a href="/admin/painters?status=verified" class="btn btn-sm rounded-pill <%= status === 'verified' ? 'btn-success' : 'btn-outline-secondary' %>">موثّق</a>
+    <a href="/admin/painters?status=rejected" class="btn btn-sm rounded-pill <%= status === 'rejected' ? 'btn-danger' : 'btn-outline-secondary' %>">مرفوض</a>
   </div>
 
-  <div class="card border-0 shadow-sm rounded-4">
+  <div class="card">
     <div class="card-body p-0">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th>Painter</th>
-              <th>Wilaya</th>
-              <th>Rate</th>
-              <th>Exp</th>
-              <th>ID Card</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>الدهان</th>
+              <th>الولاية</th>
+              <th>السعر</th>
+              <th>الخبرة</th>
+              <th>بطاقة التعريف</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
             </tr>
           </thead>
           <tbody>
             <% if (!painters.length) { %>
-              <tr><td colspan="7" class="text-center text-muted py-4">No painters match this filter.</td></tr>
+              <tr><td colspan="7" class="text-center text-muted py-4">لا يوجد دهانون مطابقون لهذا الفلتر.</td></tr>
             <% } %>
-            <% painters.forEach(p => { 
+            <% painters.forEach(p => {
               const idUrl = p.verification?.idCard?.url || p.idCard?.url || '';
             %>
               <tr>
                 <td>
                   <div class="fw-bold"><%= p.name %></div>
-                  <div class="small text-muted"><%= p.email %> · <%= p.phone %></div>
+                  <div class="small text-muted" dir="ltr"><%= p.email %> · <%= p.phone %></div>
                 </td>
                 <td><%= p.location?.wilaya || '-' %></td>
-                <td><%= p.pricePerSqm || 0 %> DA/m²</td>
-                <td><%= p.experience || 0 %> yrs</td>
+                <td><%= p.pricePerSqm || 0 %> دج/م²</td>
+                <td><%= p.experience || 0 %> سنة</td>
                 <td>
                   <% if (idUrl) { %>
-                    <a href="<%= idUrl %>" target="_blank" class="btn btn-sm btn-outline-info rounded-pill">
-                      <i class="fas fa-id-card me-1"></i>View ID
+                    <a href="<%= idUrl %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill">
+                      <i class="fas fa-id-card ms-1" aria-hidden="true"></i>عرض البطاقة
                     </a>
                   <% } else { %>
-                    <span class="text-muted small">None</span>
+                    <span class="text-muted small">غير متوفرة</span>
                   <% } %>
                 </td>
                 <td>
-                  <span class="badge rounded-pill bg-<%= p.verification?.status === 'verified' ? 'success' : p.verification?.status === 'pending' ? 'warning text-dark' : 'danger' %>">
-                    <%= p.verification?.status || 'pending' %>
+                  <span class="badge rounded-pill bg-<%= p.verification?.status === 'verified' ? 'success' : p.verification?.status === 'pending' ? 'warning' : 'danger' %>">
+                    <%= verifLabels[p.verification?.status] || 'قيد المراجعة' %>
                   </span>
-                  <div class="small <%= p.isActive ? 'text-success' : 'text-muted' %>"><%= p.isActive ? 'Active' : 'Inactive' %></div>
+                  <div class="small mt-1 <%= p.isActive ? 'text-success' : 'text-muted' %> fw-semibold"><%= p.isActive ? 'نشط' : 'معطّل' %></div>
                 </td>
                 <td>
                   <div class="d-flex gap-1 flex-wrap">
                     <% if (p.verification?.status !== 'verified') { %>
                       <form action="/admin/painters/<%= p._id %>/approve" method="POST">
-                        <button class="btn btn-sm btn-success rounded-pill">Approve</button>
+                        <button class="btn btn-sm btn-success rounded-pill">موافقة</button>
                       </form>
                     <% } %>
                     <% if (p.verification?.status !== 'rejected') { %>
                       <form action="/admin/painters/<%= p._id %>/reject" method="POST">
-                        <button class="btn btn-sm btn-outline-danger rounded-pill">Reject</button>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill">رفض</button>
                       </form>
                     <% } %>
                     <form action="/admin/painters/<%= p._id %>/toggle-active" method="POST">
-                      <button class="btn btn-sm btn-outline-secondary rounded-pill"><%= p.isActive ? 'Pause' : 'Enable' %></button>
+                      <button class="btn btn-sm btn-outline-secondary rounded-pill"><%= p.isActive ? 'تعطيل' : 'تفعيل' %></button>
                     </form>
                   </div>
                 </td>

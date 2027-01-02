@@ -2,6 +2,8 @@
 const cloudinary = require('cloudinary').v2;
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
 // Cloudinary configuration
 const config = {
@@ -85,6 +87,49 @@ const uploadProfilePicture = multer({
   }
 });
 
+// Local disk fallback (used when Cloudinary env vars are not configured)
+const createLocalStorage = (folder) => multer.diskStorage({
+  destination: function (req, file, cb) {
+    const dir = path.join(__dirname, '../public/uploads', folder);
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {}
+    cb(null, dir);
+  },
+  filename: function (req, file, cb) {
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const ext = (path.extname(file.originalname) || '.jpg').toLowerCase();
+    cb(null, `${folder}_${unique}${ext}`);
+  }
+});
+
+// Generic multi-image uploader (portfolio, completion photos…)
+const createImageUploader = (folder, { maxFiles = 4, maxSizeMb = 4 } = {}) => {
+  const storage = isCloudinaryConfigured
+    ? createStorage(folder, [
+        { width: 1400, height: 1400, crop: 'limit' },
+        { quality: 'auto:good' }
+      ])
+    : createLocalStorage(folder);
+  return multer({
+    storage,
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype && file.mimetype.startsWith('image/')) return cb(null, true);
+      cb(new Error('Only image files are allowed'));
+    },
+    limits: { fileSize: maxSizeMb * 1024 * 1024, files: maxFiles }
+  });
+};
+
+const uploadPortfolio = createImageUploader('portfolio', { maxFiles: 6, maxSizeMb: 4 });
+const uploadCompletionPhotos = createImageUploader('completion-photos', { maxFiles: 4, maxSizeMb: 4 });
+
+// Resolve the public URL for an uploaded file (Cloudinary URL or local /uploads path)
+const uploadedFileUrl = (file, folder) => {
+  if (!file) return '';
+  if (file.path && /^https?:\/\//i.test(file.path)) return file.path;
+  if (file.filename) return `/uploads/${folder}/${file.filename}`;
+  return '';
+};
+
 // Utility functions
 const deleteFromCloudinary = async (publicId) => {
   if (!isCloudinaryConfigured) {
@@ -114,5 +159,8 @@ module.exports = {
   deleteFromCloudinary,
   getCloudinaryStatus,
   isCloudinaryConfigured,
-  safeArrayCheck
+  safeArrayCheck,
+  uploadPortfolio,
+  uploadCompletionPhotos,
+  uploadedFileUrl
 };

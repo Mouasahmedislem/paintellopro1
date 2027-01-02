@@ -6,11 +6,11 @@
     --primary-blue: #2C5F8A;
     --primary-green: #4A9B6E;
     --primary-light: #7AB2C8;
-    --text-dark: #2D3748;
+    --text-dark: #0f172a;
     --text-gray: #718096;
-    --bg-light: #F7FAFC;
+    --bg-light: #f4f7fb;
     --bg-white: #FFFFFF;
-    --border-light: #E2E8F0;
+    --border-light: #e2e8f0;
     --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
     --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
     --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
@@ -621,7 +621,7 @@ body {
         <h6 class="mb-0">تصفية الدهانين</h6>
         <button class="btn-close" onclick="toggleFilterDrawer()"></button>
     </div>
-    <form id="mobileFilterForm" action="/painters" method="GET">
+    <form id="mobileFilterForm" action="/ar/painters" method="GET">
         <div class="filter-group">
             <label>الولاية</label>
             <select class="form-select" name="wilaya">
@@ -672,7 +672,7 @@ body {
         </div>
         <div class="d-grid gap-2">
             <button type="submit" class="btn" style="background: var(--primary-green); color: white; padding: 12px; border-radius: 40px; border: none; font-weight: 600;">تطبيق الفلاتر</button>
-            <a href="/painters" class="btn" style="background: transparent; border: 1px solid var(--border-light); padding: 12px; border-radius: 40px; text-align: center; text-decoration: none; color: var(--text-dark);">إعادة تعيين</a>
+            <a href="/ar/painters" class="btn" style="background: transparent; border: 1px solid var(--border-light); padding: 12px; border-radius: 40px; text-align: center; text-decoration: none; color: var(--text-dark);">إعادة تعيين</a>
         </div>
     </form>
 </div>
@@ -723,7 +723,7 @@ body {
         <button class="chip" id="resetFiltersBtn" style="background: transparent;"><i class="fas fa-redo"></i><span>إعادة تعيين</span></button>
     </div>
 
-    <form id="desktopFilterForm" action="/painters" method="GET" style="display: none;">
+    <form id="desktopFilterForm" action="/ar/painters" method="GET" style="display: none;">
         <input type="hidden" name="wilaya" id="desktopWilaya" value="<%= query.wilaya || '' %>">
         <input type="hidden" name="availability" id="desktopAvailability" value="<%= query.availability || '' %>">
         <input type="hidden" name="minExperience" id="desktopExperience" value="<%= query.minExperience || '' %>">
@@ -756,7 +756,7 @@ body {
         <i class="fas fa-search"></i>
         <h3>لا يوجد دهانين</h3>
         <p>حاول تعديل الفلاتر أو البحث في منطقة مختلفة</p>
-        <a href="/painters" class="btn-modern btn-modern-primary" style="display: inline-block; padding: 12px 28px;">مسح كل الفلاتر</a>
+        <a href="/ar/painters" class="btn-modern btn-modern-primary" style="display: inline-block; padding: 12px 28px;">مسح كل الفلاتر</a>
     </div>
 </div>
 <% } else { %>
@@ -790,15 +790,16 @@ body {
             <div class="rating-modern">
                 <div class="stars-modern">
                     <% for (let i = 1; i <= 5; i++) { %>
-                        <i class="fas fa-star <%= i <= Math.round(painter.rating || 0) ? 'text-warning' : 'text-muted' %>" style="color: <%= i <= Math.round(painter.rating || 0) ? '#FBBF24' : '#E2E8F0' %>;"></i>
+                        <i class="fas fa-star <%= i <= Math.round(painter.rating || 0) ? 'text-warning' : 'text-muted' %>" style="color: <%= i <= Math.round(painter.rating || 0) ? '#FBBF24' : '#e2e8f0' %>;"></i>
                     <% } %>
                 </div>
                 <span class="rating-number-modern">(<%= (painter.rating || 0).toFixed(1) %>)</span>
             </div>
+            <% const specLabels = { interior: 'دهان داخلي', exterior: 'دهان خارجي', residential: 'سكني', commercial: 'تجاري' }; %>
             <% const specialties = painter.specialization || []; %>
             <% if (specialties.length > 0) { %>
             <div class="specialties-modern">
-                <% specialties.slice(0, 2).forEach(spec => { %><span class="specialty-tag-modern"><%= spec %></span><% }) %>
+                <% specialties.slice(0, 2).forEach(spec => { %><span class="specialty-tag-modern"><%= specLabels[spec] || spec %></span><% }) %>
                 <% if (specialties.length > 2) { %><span class="specialty-tag-modern">+<%= specialties.length - 2 %></span><% } %>
             </div>
             <% } %>
@@ -816,8 +817,8 @@ body {
                 </div>
             </div>
             <div class="actions-modern" onclick="event.stopPropagation()">
-                <a href="/painters/<%= painter._id %>" class="btn-modern btn-modern-secondary">الملف الشخصي</a>
-                <a href="/painters/<%= painter._id %>/order" class="btn-modern btn-modern-primary">استأجر</a>
+                <a href="/ar/painters/<%= painter._id %>" class="btn-modern btn-modern-secondary">الملف الشخصي</a>
+                <a href="/ar/painters/<%= painter._id %>/order" class="btn-modern btn-modern-primary">استأجر</a>
             </div>
         </div>
     </div>
@@ -827,7 +828,7 @@ body {
 
 <script>
 function viewProfile(painterId) {
-    window.location.href = `/painters/${painterId}`;
+    window.location.href = `/ar/painters/${painterId}`;
 }
 
 function toggleFilterDrawer() {
@@ -878,7 +879,7 @@ document.querySelectorAll('.chip[data-filter]').forEach(chip => {
     chip.addEventListener('click', function() {
         const filter = this.dataset.filter;
         const url = new URL(window.location);
-        if (filter === 'all') window.location.href = '/painters';
+        if (filter === 'all') window.location.href = '/ar/painters';
         else if (filter === 'available') { url.searchParams.set('availability', 'true'); window.location.href = url.toString(); }
         else if (filter === 'top-rated') { url.searchParams.set('minRating', '4'); window.location.href = url.toString(); }
         else if (filter === 'experienced') { url.searchParams.set('minExperience', '5'); window.location.href = url.toString(); }
@@ -886,7 +887,7 @@ document.querySelectorAll('.chip[data-filter]').forEach(chip => {
 });
 
 document.getElementById('resetFiltersBtn').addEventListener('click', function() {
-    window.location.href = '/painters';
+    window.location.href = '/ar/painters';
 });
 
 document.addEventListener('keydown', function(e) {

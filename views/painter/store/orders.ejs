@@ -1,0 +1,57 @@
+<%- include('../../partials/header', { title: 'طلبات متجر الدهانين - بينتيلو برو', user: painter, painter: painter }) %>
+
+<%
+  const orderRows = typeof orders !== 'undefined' && Array.isArray(orders) ? orders : [];
+  const stLabels = typeof statusLabels !== 'undefined' ? statusLabels : { pending: 'قيد الانتظار', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغى' };
+  const statusChip = (s) => s === 'delivered' ? 'success' : s === 'cancelled' ? 'danger' : (s === 'pending' ? 'warning' : '');
+  const fmtDate = (d) => {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return ''; }
+  };
+%>
+
+<main id="main-content" class="container py-4">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-boxes-stacked" aria-hidden="true"></i></div>
+      <div>
+        <h1>طلبات متجر الدهانين</h1>
+        <p>تتبّع جميع طلباتك من المتجر الخاص بالدهانين</p>
+      </div>
+    </div>
+    <div class="pp-actions-row">
+      <a href="/painter/store" class="pp-btn outline sm" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);"><i class="fas fa-store" aria-hidden="true"></i> المتجر</a>
+      <a href="/painter/store/cart" class="pp-btn sm" style="background:#fff;color:#1d4ed8;box-shadow:none;"><i class="fas fa-cart-shopping" aria-hidden="true"></i> السلة</a>
+    </div>
+  </div>
+
+  <%- include('../../partials/flash') %>
+
+  <% if (orderRows.length) { %>
+    <% orderRows.forEach(o => { %>
+      <a href="/painter/store/orders/<%= o._id %>" class="pp-list-row">
+        <div class="d-flex align-items-center gap-3">
+          <div class="pp-avatar-fallback"><i class="fas fa-box" aria-hidden="true"></i></div>
+          <div>
+            <strong style="color:#0b1f3a;">طلب #<%= String(o._id).slice(-6) %></strong>
+            <div class="pp-muted" style="font-size:.82rem;"><%= fmtDate(o.createdAt) %> · <%= o.totalQty || 0 %> منتج · <%= o.wilaya || '' %></div>
+          </div>
+        </div>
+        <div class="text-end">
+          <strong style="color:#1d4ed8;"><%= Number(o.totalWithShipping || o.totalPrice || 0).toLocaleString('ar-DZ') %> دج</strong>
+          <div><span class="pp-chip <%= statusChip(o.status) %>"><%= stLabels[o.status] || o.status %></span></div>
+        </div>
+      </a>
+    <% }); %>
+  <% } else { %>
+    <div class="pp-card pp-empty">
+      <i class="fas fa-box-open" aria-hidden="true"></i>
+      <h3 class="mb-1">لا توجد طلبات بعد</h3>
+      <p class="mb-3">تصفّح متجر الدهانين واطلب احتياجاتك بأسعار الأعضاء.</p>
+      <a href="/painter/store" class="pp-btn"><i class="fas fa-store" aria-hidden="true"></i> الذهاب إلى المتجر</a>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../../partials/footer') %>

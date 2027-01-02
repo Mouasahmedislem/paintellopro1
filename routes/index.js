@@ -16,6 +16,7 @@ const ProductOrder = require('../models/ProductOrder');
 const { sendTelegramMessage } = require('../helpers/telegram');
 const { isBotRequest } = require('../utils/botDetection');
 const { calculateShipping } = require('../utils/shippingRates');
+const { generateTrackingToken } = require('../utils/notifications');
 
 const DELIVERY_SECRET = process.env.DELIVERY_SECRET;
 
@@ -67,7 +68,7 @@ router.get('/products/add-to-cart/:id', async (req, res) => {
     const rawQty = parseInt(req.query.qty, 10);
     const quantity = Number.isInteger(rawQty) && rawQty > 0 ? Math.min(rawQty, 100) : 1;
     const product = await Product.findById(productId);
-    if (!product) return res.status(404).send('Product not found');
+    if (!product) return res.status(404).send('المنتج غير موجود');
 
     // Simple cart on session
     if (!req.session.cart) {
@@ -126,13 +127,15 @@ router.get('/products/add-to-cart/:id', async (req, res) => {
     res.redirect('/checkout');
   } catch (err) {
     console.error(err);
-    res.status(500).send('Server error');
+    res.status(500).send('خطأ في الخادم');
   }
 });
 
 
 // ==================== HOME ROUTES (SEO-safe: CAPI skipped for bots inside metaCapi/userData) ====================
 router.get('/', async (req, res) => {
+  // Arabic is the platform language — the English homepage is retired.
+  return res.redirect('/ar');
   try {
     const featuredPainters = await Painter.find({
       'verification.status': 'verified',
@@ -171,7 +174,7 @@ router.get('/', async (req, res) => {
     }
 
     res.render('index', {
-      title: 'Paintello Pro - Find Professional Painters in Algeria',
+      title: 'بينتيلو برو - ابحث عن دهانين محترفين في الجزائر',
       featuredPainters,
       featuredProducts,
       stats,
@@ -184,7 +187,7 @@ router.get('/', async (req, res) => {
   } catch (error) {
     console.error('Home page error:', error);
     res.render('index', {
-      title: 'Paintello Pro - Find Professional Painters in Algeria',
+      title: 'بينتيلو برو - ابحث عن دهانين محترفين في الجزائر',
       featuredPainters: [],
       featuredProducts: [],
       stats: { totalPainters: 0, completedJobs: 0, wilayasCovered: 0, avgRating: 0, wilayaCounts: {} },
@@ -263,16 +266,43 @@ router.get('/ar', async (req, res) => {
 
 // ==================== ARABIC PAINTER ROUTES (explicit paths before any /:id) ====================
 router.get('/ar/painters', async (req, res) => {
-  // ... (your existing Arabic painters search route – unchanged)
   try {
-    const { wilaya, specialization, minRating, maxPrice, minExperience, availability, sort = 'rating' } = req.query;
+    const { search, wilaya, specialization, minRating, minPrice, maxPrice, priceRange, minExperience, availability, sort = 'rating' } = req.query;
     let query = { 'verification.status': 'verified', 'isActive': true };
+
+    if (search && String(search).trim()) {
+      const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      query.$or = [
+        { name: regex },
+        { businessName: regex },
+        { 'location.wilaya': regex },
+        { specialization: regex }
+      ];
+    }
     if (wilaya && wilaya !== 'all') query['location.wilaya'] = wilaya;
-    if (specialization) query['specialization'] = Array.isArray(specialization) ? { $in: specialization } : specialization;
+    if (specialization && specialization !== 'all') query['specialization'] = Array.isArray(specialization) ? { $in: specialization } : specialization;
     if (minRating) query['rating'] = { $gte: parseFloat(minRating) };
-    if (maxPrice) query['pricePerSqm'] = { $lte: parseInt(maxPrice) };
     if (minExperience) query['experience'] = { $gte: parseInt(minExperience) };
+
+    let resolvedMin = minPrice ? parseInt(minPrice, 10) : null;
+    let resolvedMax = maxPrice ? parseInt(maxPrice, 10) : null;
+    if (priceRange) {
+      if (priceRange === '1500+') {
+        resolvedMin = 1500;
+      } else if (String(priceRange).includes('-')) {
+        const [lo, hi] = String(priceRange).split('-').map(v => parseInt(v, 10));
+        if (!isNaN(lo)) resolvedMin = lo;
+        if (!isNaN(hi)) resolvedMax = hi;
+      }
+    }
+    if ((resolvedMin !== null && !isNaN(resolvedMin)) || (resolvedMax !== null && !isNaN(resolvedMax))) {
+      query['pricePerSqm'] = {};
+      if (resolvedMin !== null && !isNaN(resolvedMin)) query['pricePerSqm'].$gte = resolvedMin;
+      if (resolvedMax !== null && !isNaN(resolvedMax)) query['pricePerSqm'].$lte = resolvedMax;
+    }
     if (availability === 'true') query['availability'] = 'available';
+
     let sortOptions = {};
     switch (sort) {
       case 'rating': sortOptions = { rating: -1, completedJobs: -1 }; break;
@@ -284,16 +314,26 @@ router.get('/ar/painters', async (req, res) => {
     const painters = await Painter.find(query)
       .select('name experience pricePerSqm specialization rating completedJobs profilePicture location portfolio verification availability')
       .sort(sortOptions);
+
+    const reviewAgg = painters.length
+      ? await Review.aggregate([
+          { $match: { painter: { $in: painters.map(p => p._id) }, status: 'published' } },
+          { $group: { _id: '$painter', count: { $sum: 1 } } }
+        ])
+      : [];
+    const reviewCounts = {};
+    reviewAgg.forEach(r => { reviewCounts[String(r._id)] = r.count; });
+
     res.render('public/paintersar', {
       title: 'ابحث عن دهانين - بينتيلو برو',
-      painters, wilayas, query: req.query,
+      painters, reviewCounts, wilayas, query: req.query,
       user: req.session.user || null, lang: 'ar'
     });
   } catch (error) {
     console.error('Public painters search error:', error);
     res.render('public/paintersar', {
       title: 'ابحث عن دهانين - بينتيلو برو',
-      painters: [], wilayas, query: {},
+      painters: [], reviewCounts: {}, wilayas, query: {},
       error: 'خطأ في تحميل الدهانين', lang: 'ar'
     });
   }
@@ -308,15 +348,32 @@ router.get('/ar/painters/:id', async (req, res) => {
       });
     }
     const painter = await Painter.findById(req.params.id)
-      .select('name experience pricePerSqm specialization rating completedJobs profilePicture location portfolio bio verification availability teamSize businessName');
+      .select('name phone experience pricePerSqm specialization rating completedJobs profilePicture location portfolio bio verification availability teamSize businessName');
     if (!painter) return res.status(404).render('error', {
       title: 'الدهان غير موجود', message: 'الدهان الذي تبحث عنه غير موجود.', lang: 'ar'
     });
-    const recentJobs = await Order.find({ 'painter.id': painter._id, status: 'completed' })
-      .sort({ completedAt: -1 }).limit(5).select('serviceType budget completedAt').populate('client', 'name');
-    res.render('painter-profile', {
+    // Order.painter is an ObjectId ref — the old { 'painter.id': ... } never matched.
+    const [recentJobs, reviews] = await Promise.all([
+      Order.find({ painter: painter._id, status: 'completed' })
+        .sort({ completedAt: -1 }).limit(5).select('serviceType budget completedAt').populate('client', 'name'),
+      Review.find({ painter: painter._id, status: 'published' }).sort({ createdAt: -1 }).limit(20).lean()
+    ]);
+    const userData = getCleanUserData(req);
+    const pageViewId = generateEventId();
+    if (userData) {
+      sendMetaCAPIEvent({
+        eventName: 'PageView', eventId: pageViewId, userData,
+        eventSourceUrl: `${req.protocol}://${req.get('host')}${req.originalUrl}`,
+        testEventCode: req.query.test_event_code || process.env.FB_TEST_EVENT_CODE,
+      }).catch(() => {});
+    }
+    // The profile template lives at views/public/painter-profile.ejs
+    // (the bare 'painter-profile' render 500'd — no such view).
+    res.render('public/painter-profile', {
       title: `${painter.name} - دهان محترف - بينتيلو برو`,
-      painter, recentJobs, user: req.session.user || null,
+      painter, recentJobs, reviews, user: req.session.user || null,
+      sessionPainter: req.session.painter || null,
+      metaEventIdPageView: pageViewId,
       isVerified: painter.verification.status === 'verified',
       isActive: painter.isActive, lang: 'ar'
     });
@@ -333,10 +390,29 @@ router.get('/ar/painters/:id', async (req, res) => {
 
 
 
-// Product listing Arabic (SEO-safe)
+// Product listing Arabic (SEO-safe) — search, category filter & pagination
 router.get('/products/ar', async (req, res) => {
   try {
-    const products = await Product.find({ featured: true }).sort({ createdAt: -1 });
+    const CATEGORIES = ['paint', 'tools', 'accessories', 'other'];
+    const PER_PAGE = 12;
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    const category = CATEGORIES.includes(req.query.category) ? req.query.category : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+    const filter = {};
+    if (q) {
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: rx }, { description: rx }, { brand: rx }];
+    }
+    if (category) filter.category = category;
+
+    const [products, totalCount] = await Promise.all([
+      Product.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PER_PAGE).limit(PER_PAGE),
+      Product.countDocuments(filter)
+    ]);
+    const totalPages = Math.max(1, Math.ceil(totalCount / PER_PAGE));
+    const activeCategory = category;
+
     const pageViewId = generateEventId();
     const userData = getCleanUserData(req);
 
@@ -352,8 +428,15 @@ router.get('/products/ar', async (req, res) => {
     }
 
     res.render('ar/products/index', {
-      title: 'Paintello Pro - منتجات الدهان',
+      title: q ? `البحث عن «${q}» - بينتيلو برو` : 'بينتيلو برو - منتجات الدهان',
       products,
+      q,
+      activeCategory,
+      categories: CATEGORIES,
+      categoryLabels: { paint: 'دهانات', tools: 'أدوات', accessories: 'ملحقات', other: 'أخرى' },
+      page,
+      totalPages,
+      totalCount,
       metaEventIdPageView: pageViewId,
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
@@ -361,38 +444,14 @@ router.get('/products/ar', async (req, res) => {
     });
   } catch (err) {
     console.error('products/ar error', err);
-    res.status(500).send('Server Error');
+    res.status(500).send('خطأ في الخادم');
   }
 });
 
-// Product listing English (SEO-safe)
-router.get('/products', async (req, res) => {
-  try {
-    const products = await Product.find({ featured: true }).sort({ createdAt: -1 });
-    const pageViewId = generateEventId();
-    const userData = getCleanUserData(req);
-
-    if (userData) {
-      sendMetaCAPIEvent({
-        eventName: 'PageView',
-        eventId: pageViewId,
-        userData,
-        eventSourceUrl: `${req.protocol}://${req.get('host')}${req.originalUrl}`,
-        testEventCode: req.query.test_event_code || process.env.FB_TEST_EVENT_CODE,
-      }).catch(()=>{});
-    }
-
-    res.render('products/index', {
-      title: 'Paintello Pro - Products',
-      products,
-      metaEventIdPageView: pageViewId,
-      user: req.session.user || null,
-      sessionPainter: req.session.painter || null,
-      fbPixelId: process.env.FB_PIXEL_ID
-    });
-  } catch (err) {
-    res.status(500).send('Server Error');
-  }
+// Product listing — Arabic only. The old English handler rendered the
+// missing 'products/index' view (500). Redirect to the Arabic shop.
+router.get('/products', (req, res) => {
+  return res.redirect('/products/ar');
 });
 
 
@@ -400,7 +459,7 @@ router.get('/products', async (req, res) => {
 router.get('/products/:id', async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).render('error', { title: 'Product Not Found', message: 'This product does not exist or was removed.', error: { status: 404 } });
+    if (!product) return res.status(404).render('error', { title: 'المنتج غير موجود', message: 'هذا المنتج غير موجود أو تمت إزالته.', error: { status: 404 } });
 
     const relatedProducts = await Product.find({
       category: product.category,
@@ -458,8 +517,8 @@ router.get('/products/:id', async (req, res) => {
     });
   } catch (error) {
     console.error('Product detail error:', error);
-    if (error.name === 'CastError') return res.status(400).send('Invalid product ID');
-    res.status(500).send('Server Error');
+    if (error.name === 'CastError') return res.status(400).send('معرف المنتج غير صالح');
+    res.status(500).send('خطأ في الخادم');
   }
 });
 
@@ -473,12 +532,12 @@ router.get('/validate-profile-picture', async (req, res) => {
 
     const painter = await Painter.findById(req.session.painter._id);
     if (!painter) {
-      return res.status(404).json({ error: 'Painter not found' });
+      return res.status(404).json({ error: 'الدهان غير موجود' });
     }
 
     const url = painter.profilePicture?.url;
     if (!url) {
-      return res.json({ hasProfilePicture: false, message: 'No profile picture found' });
+      return res.json({ hasProfilePicture: false, message: 'لا توجد صورة شخصية' });
     }
 
     const isValid = typeof checkCloudinaryUrl === 'function' ? await checkCloudinaryUrl(url) : true;
@@ -486,7 +545,7 @@ router.get('/validate-profile-picture', async (req, res) => {
       hasProfilePicture: true,
       url,
       isValid,
-      message: isValid ? 'Profile picture URL is valid' : 'Profile picture URL is invalid'
+      message: isValid ? 'رابط الصورة الشخصية صالح' : 'رابط الصورة الشخصية غير صالح'
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -501,7 +560,7 @@ router.get('/auth/login-painter', (req, res) => {
   const pageViewId = generateEventId();
 
   res.render('auth/login-painter', {
-    title: 'Painter Login - Paintello Pro',
+    title: 'تسجيل دخول الدهانين - بينتيلو برو',
     user: req.session.user || null,
     sessionPainter: req.session.painter || null,
     painter: null,
@@ -518,11 +577,6 @@ router.get('/auth/register-painter', (req, res) => {
   res.render('auth/register-painter', {
     title: 'انضم كدهان - بينتيلو برو',
     wilayas,
-    oldInput: req.flash('oldInput')[0] || {},
-    error: req.flash('error'),
-    success: req.flash('success'),
-    warning: req.flash('warning'),
-    info: req.flash('info'),
     user: req.session.user || null,
     sessionPainter: req.session.painter || null,
     painter: null,
@@ -545,23 +599,23 @@ router.post('/auth/register-painter', uploadIdCard.single('idCard'), async (req,
 
     // ---- validation ----
     if (!name || !phone || !email || !password || !confirmPassword || !experience || !pricePerSqm || !specialization || !wilaya || !address) {
-      req.flash('error', '⚠️ Please fill in all required fields.');
+      req.flash('error', '⚠️ يرجى ملء جميع الحقول المطلوبة.');
       req.flash('oldInput', oldInput);
       return res.redirect('/auth/register-painter');
     }
     if (password !== confirmPassword) {
-      req.flash('error', '❌ Passwords do not match.');
+      req.flash('error', '❌ كلمتا المرور غير متطابقتين.');
       req.flash('oldInput', oldInput);
       return res.redirect('/auth/register-painter');
     }
     const existingPainter = await Painter.findOne({ $or: [{ email }, { phone }] });
     if (existingPainter) {
-      req.flash('warning', '⚠️ Account already exists. Please log in.');
+      req.flash('warning', '⚠️ الحساب موجود مسبقاً. يرجى تسجيل الدخول.');
       req.flash('oldInput', oldInput);
       return res.redirect('/auth/login-painter');
     }
     if (!req.file || !req.file.path) {
-      req.flash('error', '🪪 Please upload a valid ID card.');
+      req.flash('error', '🪪 يرجى رفع صورة بطاقة تعريف صالحة.');
       req.flash('oldInput', oldInput);
       return res.redirect('/auth/register-painter');
     }
@@ -584,7 +638,7 @@ router.post('/auth/register-painter', uploadIdCard.single('idCard'), async (req,
           uploadedAt: new Date()
         },
         status: 'pending',
-        adminNotes: 'Awaiting verification',
+        adminNotes: 'في انتظار التحقق',
         verifiedAt: null
       },
       isActive: false
@@ -618,7 +672,7 @@ router.post('/auth/register-painter', uploadIdCard.single('idCard'), async (req,
 
     // ---- success ----
     console.log(`🆕 New painter registered: ${name} (${email})`);
-    req.flash('success', '🎉 Registration successful! Your account is pending verification.');
+    req.flash('success', '🎉 تم التسجيل بنجاح! حسابك قيد التحقق.');
     // Redirect to the intermediate success page
     return res.redirect('/auth/register-painter/success');
 
@@ -627,7 +681,7 @@ router.post('/auth/register-painter', uploadIdCard.single('idCard'), async (req,
     if (req.file && req.file.filename) {
       await deleteFromCloudinary(req.file.filename);
     }
-    req.flash('error', '❗ An unexpected error occurred.');
+    req.flash('error', '❗ حدث خطأ غير متوقع.');
     req.flash('oldInput', req.body);
     return res.redirect('/auth/register-painter');
   }
@@ -658,7 +712,7 @@ router.post('/auth/login-painter', async (req, res) => {
 
     // Validation
     if (!email || !password) {
-      req.flash('error', '⚠️ Please enter both your email and password.');
+      req.flash('error', '⚠️ يرجى إدخال البريد الإلكتروني وكلمة المرور.');
       req.flash('oldInput', formData);
       return res.redirect('/auth/login-painter');
     }
@@ -666,7 +720,7 @@ router.post('/auth/login-painter', async (req, res) => {
     // Find painter
     const painter = await Painter.findOne({ email });
     if (!painter) {
-      req.flash('info', 'ℹ️ No account found with this email. You can register as a painter below.');
+      req.flash('info', 'ℹ️ لا يوجد حساب بهذا البريد الإلكتروني. يمكنك التسجيل كدهان.');
       req.flash('oldInput', formData);
       return res.redirect('/auth/register-painter');
     }
@@ -674,7 +728,7 @@ router.post('/auth/login-painter', async (req, res) => {
     // Check password
     const isMatch = await painter.comparePassword(password);
     if (!isMatch) {
-      req.flash('error', '❌ Incorrect password. Please try again or contact support if forgotten.');
+      req.flash('error', '❌ كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.');
       req.flash('oldInput', formData);
       return res.redirect('/auth/login-painter');
     }
@@ -684,13 +738,13 @@ router.post('/auth/login-painter', async (req, res) => {
       let message = '';
       switch (painter.verification.status) {
         case 'pending':
-          message = '🕒 Your account is still pending verification. We will contact you once approved.';
+          message = '🕒 حسابك لا يزال قيد التحقق. سنتواصل معك بعد الموافقة.';
           break;
         case 'rejected':
-          message = '🚫 Your verification was rejected. Please contact support for more details.';
+          message = '🚫 تم رفض طلب التحقق. يرجى التواصل مع الدعم لمزيد من التفاصيل.';
           break;
         default:
-          message = '⚠️ Your account must be verified before logging in.';
+          message = '⚠️ يجب التحقق من حسابك قبل تسجيل الدخول.';
       }
       req.flash('warning', message);
       req.flash('oldInput', formData);
@@ -699,7 +753,7 @@ router.post('/auth/login-painter', async (req, res) => {
 
     // Account active
     if (!painter.isActive) {
-      req.flash('error', '🚫 Your account has been deactivated. Please contact support to reactivate it.');
+      req.flash('error', '🚫 تم تعطيل حسابك. يرجى التواصل مع الدعم لإعادة تفعيله.');
       req.flash('oldInput', formData);
       return res.redirect('/auth/login-painter');
     }
@@ -726,18 +780,18 @@ router.post('/auth/login-painter', async (req, res) => {
     req.session.save((err) => {
       if (err) {
         console.error('Session save error:', err);
-        req.flash('error', '⚠️ Login failed due to session issue. Please try again.');
+        req.flash('error', '⚠️ فشل تسجيل الدخول بسبب مشكلة في الجلسة. يرجى المحاولة مرة أخرى.');
         return res.redirect('/auth/login-painter');
       }
 
       console.log(`✅ Painter logged in: ${painter.name} (${painter.email})`);
-      req.flash('success', `🎉 Welcome back, ${painter.name}!`);
+      req.flash('success', `🎉 مرحباً بعودتك، ${painter.name}!`);
       res.redirect('/painter/dashboard');
     });
 
   } catch (error) {
     console.error('Painter login error:', error);
-    req.flash('error', '❗ An unexpected error occurred during login. Please try again later.');
+    req.flash('error', '❗ حدث خطأ غير متوقع أثناء تسجيل الدخول. يرجى المحاولة لاحقاً.');
     req.flash('oldInput', req.body);
     res.redirect('/auth/login-painter');
   }
@@ -750,44 +804,29 @@ const painterRoutes = require('./painter');
 // Mount painter routes
 router.use('/painter', painterRoutes);
 
-// Add this to your routes/index.js
-const clientRoutes = require('./client');
+// Client self-service portal (`routes/client.js`) is DISABLED: it gated on a
+// client login route that is never mounted (auth for clients lived in the
+// unmounted `routes/auth.js`), redirected to a dead `/auth/login`, and
+// rendered 5 nonexistent views — every /client/* URL 500'd. Clients use the
+// working guest flows instead (/ar/post-job, /painters/:id/order, WhatsApp).
+// The views/routes/client.js are kept for a future proper client account.
+// router.use('/client', require('./client'));
 
-// Mount client routes
-router.use('/client', clientRoutes);
-
-// Logout route
-router.get('/logout', (req, res) => {
-  console.log('🚪 Logging out user:', req.session.user ? req.session.user.name : 'No user');
-  console.log('🚪 Logging out painter:', req.session.painter ? req.session.painter.name : 'No painter');
-  
-  // Destroy the session
+// Logout routes — always clear cookie + go to Arabic home, even on
+// session-store errors (never bounce back to the painter dashboard).
+function logoutHandler(req, res) {
+  const finish = () => {
+    res.clearCookie('connect.sid', { path: '/' });
+    res.redirect('/ar');
+  };
+  if (!req.session) return finish();
   req.session.destroy((err) => {
-    if (err) {
-      console.error('Logout error:', err);
-      return res.redirect('/painter/dashboard');
-    }
-    
-    // Clear the session cookie
-    res.clearCookie('connect.sid');
-    
-    console.log('✅ User logged out successfully');
-    res.redirect('/');
+    if (err) console.error('Logout destroy error (continuing):', err.message);
+    finish();
   });
-});
-
-// Alternative logout with flash message
-router.post('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      console.error('Logout error:', err);
-      return res.redirect('/painter/dashboard');
-    }
-
-    res.clearCookie('connect.sid');
-    res.redirect('/');
-  });
-});
+}
+router.get('/logout', logoutHandler);
+router.post('/logout', logoutHandler);
 
 // -------------------- CHECKOUT GET (render page) --------------------
 
@@ -811,7 +850,7 @@ router.get('/checkout', async (req, res) => {
     }
 
     res.render('checkout', {
-      title: 'إتمام الطلب - Paintello Pro',
+      title: 'إتمام الطلب - بينتيلو برو',
       cart,
       user: req.session.user || null,
       sessionPainter: req.session.painter || null,
@@ -820,7 +859,7 @@ router.get('/checkout', async (req, res) => {
     });
   } catch (error) {
     console.error('Checkout GET error:', error);
-    res.redirect('/');
+    res.redirect('/ar');
   }
 });
 
@@ -841,7 +880,7 @@ router.post('/checkout', async (req, res) => {
     // 1. Validate session cart
     if (!req.session.cart || !req.session.cart.totalQty) {
       releaseLock();
-      return res.redirect('/products');
+      return res.redirect('/products/ar');
     }
 
     // 2. Grab the cart ONCE and keep a reference
@@ -875,7 +914,7 @@ router.post('/checkout', async (req, res) => {
     if (!firstName || !lastName || !address || !city || !commune || !cleanNumero || !paymentMethod) {
       releaseLock();
       await new Promise(r => req.session.save(r));
-      req.flash('error', 'Please fill in all required checkout fields.');
+      req.flash('error', 'يرجى ملء جميع حقول الطلب المطلوبة.');
       return res.redirect('/checkout');
     }
 
@@ -917,6 +956,7 @@ router.post('/checkout', async (req, res) => {
           paymentMethod: 'cod',
           paymentStatus: 'pending',
           status: 'pending',
+          trackingToken: generateTrackingToken(),
           metaUserData: userData || {}
         });
 
@@ -979,7 +1019,8 @@ router.post('/checkout', async (req, res) => {
           shippingFee: shipping,
           deliveryDelay: computedDelay,
           totalPrice: finalTotal,
-          cartItems: Object.values(cart.items)
+          cartItems: Object.values(cart.items),
+          trackingToken: order.trackingToken
         };
 
         releaseLock();
@@ -1049,7 +1090,7 @@ router.post('/checkout', async (req, res) => {
         releaseLock();
         await new Promise(r => req.session.save(r));
         console.error('Chargily payment creation error:', error);
-        req.flash('error', 'Failed to create payment. Please try again.');
+        req.flash('error', 'فشل إنشاء الدفع. يرجى المحاولة مرة أخرى.');
         return res.redirect('/checkout');
       }
     }
@@ -1074,7 +1115,7 @@ router.get('/payment/success', async (req, res) => {
   try {
     const checkoutId = req.query.checkout_id || req.query.payment_id || req.query.id;
     if (!checkoutId) {
-      req.flash('error', 'Missing payment verification ID.');
+      req.flash('error', 'معرّف التحقق من الدفع مفقود.');
       return res.redirect('/checkout');
     }
 
@@ -1082,7 +1123,7 @@ router.get('/payment/success', async (req, res) => {
     const paymentStatus = String(payment?.status || payment?.data?.status || '').toLowerCase();
 
     if (!payment || !['paid', 'succeeded', 'success'].includes(paymentStatus)) {
-      req.flash('error', 'Payment was not completed.');
+      req.flash('error', 'لم يتم إتمام الدفع.');
       return res.redirect('/checkout');
     }
 
@@ -1114,6 +1155,7 @@ router.get('/payment/success', async (req, res) => {
       paymentMethod: 'chargily',
       paymentStatus: 'paid',
       status: 'confirmed',
+      trackingToken: generateTrackingToken(),
       metaUserData: pendingOrder.savedUserData || {}
     });
 
@@ -1157,43 +1199,73 @@ router.get('/payment/success', async (req, res) => {
       shippingFee: pendingOrder.shippingFee,
       deliveryDelay: pendingOrder.shippingDelay || '',
       totalPrice: pendingOrder.finalTotal,
-      cartItems: Object.values(pendingOrder.cart.items)
+      cartItems: Object.values(pendingOrder.cart.items),
+      trackingToken: order.trackingToken
     };
 
     return res.redirect('/confirmation');
   } catch (error) {
     console.error('Chargily success handling error:', error);
-    req.flash('error', 'Payment was received, but order confirmation failed. Please contact support.');
+    req.flash('error', 'تم استلام الدفع لكن فشل تأكيد الطلب. يرجى التواصل مع الدعم.');
     return res.redirect('/checkout');
   }
 });
     
 router.get('/confirmation', async (req, res) => {
   const data = req.session.confirmationData;
-  if (!data) return res.redirect('/');
+  if (!data) return res.redirect('/ar');
 
   delete req.session.confirmationData;
   res.render('confirmation', { ...data, user: req.session.user || null });
 });
 
+// Public store order tracking (/ar/track/order/:token)
+router.get('/ar/track/order/:token', async (req, res) => {
+  try {
+    const order = await ProductOrder.findOne({ trackingToken: req.params.token }).lean();
+    if (!order) {
+      return res.status(404).render('error', {
+        title: 'الطلب غير موجود - بينتيلو برو',
+        message: 'لم نعثر على طلب بهذا الرابط. تأكد من الرابط أو تواصل معنا.',
+        error: {},
+        user: req.session.user || null,
+        sessionPainter: req.session.painter || null
+      });
+    }
+    res.render('public/store-order-tracking', {
+      title: `تتبع طلب المتجر #${String(order._id).slice(-6)} - بينتيلو برو`,
+      order,
+      statusLabels: { pending: 'قيد الانتظار', confirmed: 'مؤكد', shipped: 'تم الشحن', delivered: 'تم التوصيل', cancelled: 'ملغى' },
+      user: req.session.user || null,
+      sessionPainter: req.session.painter || null
+    });
+  } catch (err) {
+    console.error('Store order tracking error:', err);
+    res.status(500).render('error', {
+      title: 'خطأ في الخادم', message: 'تعذر تحميل الطلب.', error: {},
+      user: req.session.user || null, sessionPainter: req.session.painter || null
+    });
+  }
+});
+
 // Admin delivery confirmation route — FIXED FINAL (block TelegramBot preview)
 router.get('/order/deliver/:orderId', async (req, res) => {
   if (!DELIVERY_SECRET || req.query.secret !== DELIVERY_SECRET) {
-    return res.status(403).send('Access denied');
+    return res.status(403).send('غير مصرح بالوصول');
   }
   const ua = req.headers['user-agent'] || '';
   if (isBotRequest(req, { blockCloudIPs: true }) || /TelegramBot|facebookexternalhit|WhatsApp|TwitterBot/i.test(ua)) {
     console.log(`🤖 Preview bot blocked from deliver link: ${ua.slice(0,80)}`);
-    return res.status(200).send('Link preview - order not marked as delivered. Open in browser to confirm.');
+    return res.status(200).send('معاينة الرابط — لم يتم تعليم الطلب كمُسلَّم. افتح الرابط في المتصفح للتأكيد.');
   }
 
   try {
     // ✅ Use ProductOrder instead of Order
     const order = await ProductOrder.findById(req.params.orderId);
-    if (!order) return res.status(404).send('Order not found');
+    if (!order) return res.status(404).send('الطلب غير موجود');
 
     if (order.status === 'delivered') {
-      return res.send('Order already marked as delivered.');
+      return res.send('تم تعليم الطلب كمُسلَّم مسبقاً.');
     }
 
     // Manually update the status (ProductOrder doesn't have updateStatus method)
@@ -1203,10 +1275,10 @@ router.get('/order/deliver/:orderId', async (req, res) => {
     // Trigger the Purchase CAPI event
     await sendPurchaseForDeliveredCOD(order);
 
-    res.send(`Order ${order._id} marked as delivered. Purchase event sent.`);
+    res.send(`تم تعليم الطلب ${order._id} كمُسلَّم وإرسال حدث الشراء.`);
   } catch (err) {
     console.error('Error delivering order:', err);
-    res.status(500).send('Server error');
+    res.status(500).send('خطأ في الخادم');
   }
 });
 // Dynamic SEO sitemap (core pages + verified painters + products)
@@ -1218,18 +1290,17 @@ router.get('/sitemap.xml', async (req, res) => {
       Product.find({}).select('_id createdAt').lean()
     ]);
 
+    // Arabic-only sitemap: `/` and `/products` 301 to their Arabic equivalents,
+    // so only canonical Arabic URLs are listed.
     const staticUrls = [
-      { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
       { loc: `${baseUrl}/ar`, priority: '1.0', changefreq: 'daily' },
-      { loc: `${baseUrl}/painters`, priority: '0.9', changefreq: 'daily' },
       { loc: `${baseUrl}/ar/painters`, priority: '0.9', changefreq: 'daily' },
-      { loc: `${baseUrl}/calculator`, priority: '0.9', changefreq: 'weekly' },
       { loc: `${baseUrl}/ar/calculator`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/post-job`, priority: '0.9', changefreq: 'weekly' },
       { loc: `${baseUrl}/ar/post-job`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/products`, priority: '0.8', changefreq: 'weekly' },
       { loc: `${baseUrl}/products/ar`, priority: '0.8', changefreq: 'weekly' },
-      { loc: `${baseUrl}/auth/register-painter`, priority: '0.9', changefreq: 'monthly' }
+      { loc: `${baseUrl}/auth/register-painter`, priority: '0.9', changefreq: 'monthly' },
+      { loc: `${baseUrl}/privacy`, priority: '0.3', changefreq: 'yearly' },
+      { loc: `${baseUrl}/terms`, priority: '0.3', changefreq: 'yearly' }
     ];
 
     const wilayaUrls = wilayas.map(w => {
@@ -1239,7 +1310,7 @@ router.get('/sitemap.xml', async (req, res) => {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
       return {
-        loc: `${baseUrl}/painters/wilaya/${slug}`,
+        loc: `${baseUrl}/ar/painters?wilaya=${encodeURIComponent(w.name)}`,
         priority: '0.8',
         changefreq: 'weekly'
       };
@@ -1248,7 +1319,7 @@ router.get('/sitemap.xml', async (req, res) => {
     const dynamicUrls = [
       ...wilayaUrls,
       ...painters.map(p => ({
-        loc: `${baseUrl}/painters/${p._id}`,
+        loc: `${baseUrl}/ar/painters/${p._id}`,
         lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().split('T')[0] : undefined,
         priority: '0.8',
         changefreq: 'weekly'
@@ -1278,7 +1349,7 @@ router.get('/sitemap.xml', async (req, res) => {
     res.send(xml);
   } catch (err) {
     console.error('Sitemap error:', err);
-    res.status(500).send('Error generating sitemap');
+    res.status(500).send('تعذر إنشاء خريطة الموقع');
   }
 });
 

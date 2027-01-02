@@ -7,35 +7,36 @@
                 <h5 class="footer-brand mb-3">
                     <i class="fas fa-paint-roller me-2"></i>Paintello Pro
                 </h5>
-                <p class="footer-text">Connecting clients with professional painters across Algeria. Quality service guaranteed.</p>
+                <p class="footer-text">نربط العملاء بدهانين محترفين موثّقين في جميع ولايات الجزائر. جودة مضمونة وأسعار شفافة.</p>
                 <div class="d-flex gap-3 social-links">
-                    <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-                    <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                    <a href="https://wa.me/213791679611" target="_blank" rel="noopener" class="social-link" aria-label="تواصل عبر واتساب"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                    <a href="mailto:support@paintello.uk" class="social-link" aria-label="راسلنا بالبريد"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+                    <a href="tel:+213791679611" class="social-link" aria-label="اتصل بنا"><i class="fas fa-phone" aria-hidden="true"></i></a>
                 </div>
             </div>
             <div class="col-lg-2 col-md-6 mb-4">
-                <h6 class="footer-heading mb-3">Quick Links</h6>
+                <h6 class="footer-heading mb-3">روابط سريعة</h6>
                 <ul class="list-unstyled footer-links">
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/painters">Find Painters</a></li>
-                    <li><a href="/calculator">Paint Calculator</a></li>
-                    <li><a href="/post-job">Get 3 Quotes</a></li>
-                    <li><a href="/products">Shop Paint Supplies</a></li>
+                    <li><a href="/ar">الرئيسية</a></li>
+                    <li><a href="/ar/painters">ابحث عن دهان</a></li>
+                    <li><a href="/ar/calculator">حاسبة الدهان</a></li>
+                    <li><a href="/ar/post-job">احصل على 3 عروض مجانية</a></li>
+                    <li><a href="/products/ar">متجر مستلزمات الدهان</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6 mb-4">
-                <h6 class="footer-heading mb-3">For Painters</h6>
+                <h6 class="footer-heading mb-3">للدهانين</h6>
                 <ul class="list-unstyled footer-links">
-                    <li><a href="/auth/register-painter">Join Our Team</a></li>
-                    <li><a href="/painter/store">Team Store</a></li>
+                    <li><a href="/auth/register-painter">انضم إلى فريقنا</a></li>
+                    <li><a href="/painter/store">متجر الدهانين</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6 mb-4">
-                <h6 class="footer-heading mb-3">Contact Info</h6>
+                <h6 class="footer-heading mb-3">اتصل بنا</h6>
                 <ul class="list-unstyled footer-contact">
                     <li class="mb-2">
                         <i class="fas fa-map-marker-alt"></i>
-                        <span>Algiers, Algeria</span>
+                        <span>الجزائر العاصمة، الجزائر</span>
                     </li>
                     <li class="mb-2">
                         <i class="fas fa-phone" aria-hidden="true"></i>
@@ -51,12 +52,12 @@
         <hr class="footer-divider">
         <div class="row align-items-center">
             <div class="col-md-6">
-                <p class="footer-copy mb-0">&copy; <%= new Date().getFullYear() %> Paintello Pro. All rights reserved.</p>
+                <p class="footer-copy mb-0">&copy; <%= new Date().getFullYear() %> بينتيلو برو. جميع الحقوق محفوظة.</p>
             </div>
             <div class="col-md-6 text-md-end">
                 <p class="footer-legal mb-0">
-                    <a href="/privacy">Privacy Policy</a>
-                    <a href="/terms">Terms of Service</a>
+                    <a href="/privacy">سياسة الخصوصية</a>
+                    <a href="/terms">شروط الخدمة</a>
                 </p>
             </div>
         </div>
@@ -116,11 +117,11 @@
                 const wilayaNumber = document.getElementById('wilayaNumber');
                 if (wilayaSelect && (!wilayaSelect.value || wilayaSelect.value === '')) {
                     isValid = false;
-                    errorMessages.push('Please select a wilaya');
+                    errorMessages.push('يرجى اختيار الولاية');
                 }
                 if (wilayaNumber && (!wilayaNumber.value || isNaN(wilayaNumber.value))) {
                     isValid = false;
-                    errorMessages.push('Please select a valid wilaya');
+                    errorMessages.push('يرجى اختيار ولاية صالحة');
                 }
 
                 const password = document.getElementById('password');
@@ -128,36 +129,36 @@
                 if (password && confirmPassword) {
                     if (password.value !== confirmPassword.value) {
                         isValid = false;
-                        errorMessages.push('Passwords do not match');
+                        errorMessages.push('كلمتا المرور غير متطابقتين');
                     }
                     if (password.value.length < 6) {
                         isValid = false;
-                        errorMessages.push('Password must be at least 6 characters long');
+                        errorMessages.push('يجب أن تتكون كلمة المرور من 6 أحرف على الأقل');
                     }
                 }
 
                 const termsCheckbox = document.getElementById('terms');
                 if (termsCheckbox && !termsCheckbox.checked) {
                     isValid = false;
-                    errorMessages.push('Please accept the Terms of Service and Privacy Policy');
+                    errorMessages.push('يرجى الموافقة على شروط الخدمة وسياسة الخصوصية');
                 }
 
                 const idCardInput = document.getElementById('idCard');
                 if (idCardInput && !idCardInput.files.length) {
                     isValid = false;
-                    errorMessages.push('ID card photo is required');
+                    errorMessages.push('صورة بطاقة التعريف مطلوبة');
                 }
 
                 if (!isValid) {
                     e.preventDefault();
-                    alert('Please fix the following errors:\n\n• ' + errorMessages.join('\n• '));
+                    alert('يرجى تصحيح الأخطاء التالية:\n\n• ' + errorMessages.join('\n• '));
                     return false;
                 }
 
                 const submitBtn = form.querySelector('button[type="submit"]');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>جارٍ الإرسال...';
                 }
             });
         }

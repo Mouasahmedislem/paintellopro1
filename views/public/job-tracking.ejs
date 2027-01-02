@@ -1,0 +1,117 @@
+<%- include('../partials/header', { title: 'عروض طلبك - بينتيلو برو' }) %>
+
+<%
+  const j = typeof job !== 'undefined' && job ? job : {};
+  const quoteList = typeof quotes !== 'undefined' && Array.isArray(quotes) ? quotes : [];
+  const svcLabel = typeof serviceLabel !== 'undefined' ? serviceLabel : 'دهان';
+  const hasPaintLabels = { yes: 'نعم', no: 'لا', unsure: 'غير متأكد' };
+  const fmtDate = (d) => {
+    if (!d) return '—';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return '—'; }
+  };
+  const fmtDateTime = (d) => {
+    if (!d) return '';
+    try { return new Date(d).toLocaleString('ar-DZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  };
+  const pendingQuotes = quoteList.filter(q => q.status === 'pending');
+  const acceptedQuote = quoteList.find(q => q.status === 'accepted');
+%>
+
+<main id="main-content" class="container py-4" style="max-width:1100px;">
+  <div class="pp-page-head">
+    <div class="d-flex align-items-center gap-3">
+      <div class="pp-head-icon"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i></div>
+      <div>
+        <h1>عروض طلبك: <%= svcLabel %> — <%= j.wilaya %></h1>
+        <p>قارن عروض الأسعار المقدمة من الدهانين واختر الأنسب لك</p>
+      </div>
+    </div>
+    <span class="pp-chip" style="background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.25);">
+      <%= j.status === 'closed' ? 'مغلق' : (quoteList.length ? quoteList.length + ' عرض' : 'بانتظار العروض') %>
+    </span>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="pp-card">
+    <h2 class="mb-3"><i class="fas fa-clipboard-list me-2 text-primary" aria-hidden="true"></i>ملخص طلبك</h2>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="pp-chip"><i class="fas fa-ruler-combined" aria-hidden="true"></i> <%= j.area || 0 %> م²</span>
+      <span class="pp-chip neutral"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <%= j.wilaya %></span>
+      <span class="pp-chip neutral"><i class="fas fa-paint-roller" aria-hidden="true"></i> <%= svcLabel %></span>
+      <% if (j.hasPaint) { %><span class="pp-chip neutral"><i class="fas fa-fill-drip" aria-hidden="true"></i> الدهان متوفر: <%= hasPaintLabels[j.hasPaint] || j.hasPaint %></span><% } %>
+    </div>
+    <% if (j.address) { %><p class="pp-muted mb-1"><strong>العنوان:</strong> <%= j.address %></p><% } %>
+    <% if (j.description) { %><p class="pp-muted mb-1"><strong>الوصف:</strong> <%= j.description %></p><% } %>
+    <p class="pp-muted mb-0"><strong>تاريخ النشر:</strong> <%= fmtDate(j.createdAt) %></p>
+  </div>
+
+  <% if (acceptedQuote && acceptedQuote.painter) { %>
+    <div class="pp-flash success">
+      <i class="fas fa-circle-check" aria-hidden="true"></i>
+      <span>تم قبول عرض <strong><%= acceptedQuote.painter.name || 'الدهان' %></strong> بمبلغ <strong><%= Number(acceptedQuote.price || 0).toLocaleString('ar-DZ') %> دج</strong>. سيتم التواصل معك قريباً لتأكيد الموعد.</span>
+    </div>
+  <% } %>
+
+  <% if (quoteList.length) { %>
+    <h2 class="h5 fw-bold mb-3" style="color:#0b1f3a;"><i class="fas fa-list-check me-2 text-primary" aria-hidden="true"></i>عروض الأسعار (<%= quoteList.length %>)</h2>
+    <div class="row g-3">
+      <% quoteList.forEach(q => { const p = q.painter || {}; const isAccepted = q.status === 'accepted'; const isRejected = q.status === 'rejected'; %>
+        <div class="col-md-6">
+          <div class="pp-quote-card <%= isAccepted ? 'accepted' : '' %> h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <% if (p.profilePicture && p.profilePicture.url) { %>
+                <img src="<%= p.profilePicture.url %>" alt="<%= p.name || 'دهان' %>" class="pp-thumb" style="border-radius:50%;">
+              <% } else { %>
+                <div class="pp-avatar-fallback" style="width:54px;height:54px;font-size:1.2rem;"><i class="fas fa-brush" aria-hidden="true"></i></div>
+              <% } %>
+              <div class="flex-grow-1">
+                <strong style="color:#0b1f3a;font-size:1rem;"><%= p.name || 'دهان محترف' %></strong>
+                <div class="pp-muted" style="font-size:.82rem;">
+                  <i class="fas fa-star text-warning" aria-hidden="true"></i> <%= Number(p.rating || 0).toFixed(1) %>
+                  · <%= p.completedJobs || 0 %> مشروع
+                  · <%= p.experience || 0 %> سنة خبرة
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="pp-quote-price"><%= Number(q.price || 0).toLocaleString('ar-DZ') %> دج</div>
+                <span class="pp-chip neutral" style="font-size:.72rem;">خلال <%= q.durationDays || 3 %> يوم</span>
+              </div>
+            </div>
+            <% if (q.message) { %>
+              <p class="pp-muted mb-3" style="line-height:1.9;flex-grow:1;"><i class="fas fa-quote-right me-1" aria-hidden="true"></i><%= q.message %></p>
+            <% } %>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto">
+              <small class="pp-muted"><i class="far fa-clock me-1" aria-hidden="true"></i><%= fmtDateTime(q.createdAt) %></small>
+              <% if (isAccepted) { %>
+                <span class="pp-chip success"><i class="fas fa-check" aria-hidden="true"></i> تم قبول العرض</span>
+              <% } else if (isRejected) { %>
+                <span class="pp-chip danger">غير مختار</span>
+              <% } else if (j.selectedQuote || j.status === 'closed') { %>
+                <span class="pp-chip neutral">مغلق</span>
+              <% } else { %>
+                <form method="POST" action="/ar/job/<%= j.trackingToken %>/quotes/<%= q._id %>/accept" onsubmit="return confirm('هل أنت متأكد من قبول هذا العرض؟ سيتم إنشاء طلب مع هذا الدهان.');">
+                  <button type="submit" class="pp-btn success-btn sm"><i class="fas fa-check" aria-hidden="true"></i> قبول العرض</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="pp-card pp-empty">
+      <i class="fas fa-hourglass-half" aria-hidden="true"></i>
+      <h3 class="mb-1">بانتظار عروض الدهانين</h3>
+      <p class="mb-0">سيظهر هنا كل عرض سعر يقدمه الدهانون على طلبك. احتفظ بهذا الرابط للعودة لاحقاً ومقارنة العروض.</p>
+    </div>
+  <% } %>
+
+  <div class="text-center mt-4">
+    <a href="/ar/post-job" class="pp-btn outline"><i class="fas fa-plus" aria-hidden="true"></i> نشر طلب جديد</a>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

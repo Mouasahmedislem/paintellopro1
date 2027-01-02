@@ -1,12 +1,11 @@
-<%- include('../partials/header', { title: 'Painter Login - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'تسجيل دخول الدهان - Paintello Pro' }) %>
 
 <main id="main-content" class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="card shadow">
                 <div class="card-body p-4">
-                    <h2 class="text-center mb-4">Painter Login</h2>
-                  <!-- 🔔 Flash Messages -->
+                    <h2 class="text-center mb-4">تسجيل دخول الدهان</h2>
 <% if (success && success.length) { %>
   <% success.forEach(msg => { %>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -62,25 +61,25 @@
 <% } %>
                     <form action="/auth/login-painter" method="POST">
                         <div class="mb-3">
-                            <label for="email" class="form-label">Email Address</label>
+                            <label for="email" class="form-label">البريد الإلكتروني</label>
                             <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
                         </div>
                         
                         <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
+                            <label for="password" class="form-label">كلمة المرور</label>
                             <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
                         </div>
                         
                         <div class="d-grid mb-3">
-                            <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                            <button type="submit" class="btn btn-primary btn-lg">تسجيل الدخول</button>
                         </div>
                         
                         <div class="text-center">
-                            <p class="mb-1">Don't have an account?
-                                <a href="/auth/register-painter" class="text-decoration-none fw-semibold">Register as Painter</a>
+                            <p class="mb-1">ليس لديك حساب بعد؟
+                                <a href="/auth/register-painter" class="text-decoration-none fw-semibold">سجّل كدهان</a>
                             </p>
-                            <p class="mb-0 small text-muted">Looking to hire a painter instead?
-                                <a href="/post-job" class="text-decoration-none fw-semibold">Get 3 free quotes</a>
+                            <p class="mb-0 small text-muted">تبحث عن دهان لمشروعك؟
+                                <a href="/ar/post-job" class="text-decoration-none fw-semibold">احصل على 3 عروض مجانية</a>
                             </p>
                         </div>
                     </form>

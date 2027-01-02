@@ -1,0 +1,120 @@
+<%- include('../partials/header', { title: 'الأرباح والمحفظة - بينتيلو برو', user: painter, painter: painter }) %>
+
+<%
+  const w = typeof wallet !== 'undefined' && wallet ? wallet : { completedNet: 0, pendingNet: 0, pendingPayouts: 0, paidOut: 0, available: 0, payouts: [] };
+  const orderList = typeof orders !== 'undefined' && Array.isArray(orders) ? orders : [];
+  const payoutList = Array.isArray(w.payouts) ? w.payouts : [];
+  const stLabels = typeof statusLabels !== 'undefined' ? statusLabels : { pending: 'معلقة', accepted: 'مقبولة', in_progress: 'قيد التنفيذ', completed: 'مكتملة', cancelled: 'ملغاة', scheduled: 'مجدولة' };
+  const methodLabels = { ccp: 'حساب بريدي CCP', baridimob: 'بطاقة بريدي موب', cash: 'نقداً' };
+  const payoutStatus = { pending: 'قيد المراجعة', paid: 'تم الدفع', rejected: 'مرفوض' };
+  const fmtDate = (d) => {
+    if (!d) return '';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }); }
+    catch (e) { return ''; }
+  };
+  const netOf = (o) => {
+    const amount = Number(o.totalAmount || o.budget || 0);
+    const commission = Number(o.commission || Math.round(amount * 0.10));
+    return Math.max(0, amount - commission);
+  };
+%>
+
+<main id="main-content" class="container py-4">
+  <div class="pp-wallet-hero">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <small>الرصيد المتاح للسحب</small>
+        <div class="pp-wallet-amount"><%= Number(w.available || 0).toLocaleString('ar-DZ') %> دج</div>
+      </div>
+      <a href="/painter/dashboard" class="pp-btn sm" style="background:rgba(255,255,255,.18);box-shadow:none;color:#fff;"><i class="fas fa-arrow-right" aria-hidden="true"></i> لوحة التحكم</a>
+    </div>
+    <div class="pp-wallet-mini">
+      <div><small>أرباح الطلبات المكتملة</small><strong><%= Number(w.completedNet || 0).toLocaleString('ar-DZ') %> دج</strong></div>
+      <div><small>قيد التنفيذ (متوقعة)</small><strong><%= Number(w.pendingNet || 0).toLocaleString('ar-DZ') %> دج</strong></div>
+      <div><small>سحوبات قيد المراجعة</small><strong><%= Number(w.pendingPayouts || 0).toLocaleString('ar-DZ') %> دج</strong></div>
+      <div><small>إجمالي المسحوب</small><strong><%= Number(w.paidOut || 0).toLocaleString('ar-DZ') %> دج</strong></div>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="pp-card pp-form">
+        <h2 class="mb-2"><i class="fas fa-money-bill-transfer me-2 text-primary" aria-hidden="true"></i>طلب سحب الأرباح</h2>
+        <p class="pp-muted">الحد الأدنى للسحب 500 دج. تتم معالجة الطلبات خلال 48 ساعة عمل.</p>
+        <form method="POST" action="/painter/earnings/withdraw">
+          <div class="mb-3">
+            <label class="form-label" for="withdrawAmount">المبلغ (دج)</label>
+            <input type="number" class="form-control" id="withdrawAmount" name="amount" min="500" step="50" max="<%= w.available || 0 %>" required placeholder="مثال: 5000">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="withdrawMethod">طريقة الاستلام</label>
+            <select class="form-select" id="withdrawMethod" name="method" required>
+              <option value="ccp">حساب بريدي CCP</option>
+              <option value="baridimob">بطاقة بريدي موب</option>
+              <option value="cash">نقداً</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="withdrawAccount">رقم الحساب / البطاقة (أو رقم الهاتف لنقداً)</label>
+            <input type="text" class="form-control" id="withdrawAccount" name="account" maxlength="120" placeholder="أدخل رقم الحساب أو البطاقة">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="withdrawNote">ملاحظة (اختياري)</label>
+            <input type="text" class="form-control" id="withdrawNote" name="note" maxlength="300" placeholder="أي تفاصيل إضافية">
+          </div>
+          <button type="submit" class="pp-btn w-100" <%= (Number(w.available) || 0) < 500 ? 'disabled' : '' %>><i class="fas fa-paper-plane" aria-hidden="true"></i> إرسال طلب السحب</button>
+          <% if ((Number(w.available) || 0) < 500) { %>
+            <p class="pp-muted text-center mt-2 mb-0">تحتاج إلى رصيد متاح لا يقل عن 500 دج لإرسال طلب سحب.</p>
+          <% } %>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="pp-card">
+        <h2 class="mb-3"><i class="fas fa-clock-rotate-left me-2 text-primary" aria-hidden="true"></i>طلبات السحب</h2>
+        <% if (payoutList.length) { %>
+          <% payoutList.forEach(p => { %>
+            <div class="pp-list-row">
+              <div>
+                <strong style="color:#0b1f3a;"><%= Number(p.amount || 0).toLocaleString('ar-DZ') %> دج</strong>
+                <div class="pp-muted" style="font-size:.8rem;"><%= methodLabels[p.method] || p.method %> · <%= fmtDate(p.createdAt) %></div>
+                <% if (p.adminNote) { %><div class="pp-muted" style="font-size:.78rem;">ملاحظة الإدارة: <%= p.adminNote %></div><% } %>
+              </div>
+              <span class="pp-chip <%= p.status === 'paid' ? 'success' : p.status === 'rejected' ? 'danger' : 'warning' %>"><%= payoutStatus[p.status] || p.status %></span>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="pp-muted mb-0">لا توجد طلبات سحب حتى الآن.</p>
+        <% } %>
+      </div>
+
+      <div class="pp-card">
+        <h2 class="mb-3"><i class="fas fa-briefcase me-2 text-primary" aria-hidden="true"></i>أرباح الطلبات</h2>
+        <% if (orderList.length) { %>
+          <% orderList.forEach(o => { %>
+            <a href="/painter/orders/<%= o._id %>" class="pp-list-row">
+              <div class="d-flex align-items-center gap-2">
+                <div class="pp-avatar-fallback"><i class="fas fa-paint-roller" aria-hidden="true"></i></div>
+                <div>
+                  <strong style="color:#0b1f3a;">طلب #<%= String(o._id).slice(-6) %></strong>
+                  <div class="pp-muted" style="font-size:.8rem;"><%= o.wilaya %> · <%= o.area %> م² · <%= fmtDate(o.createdAt) %></div>
+                </div>
+              </div>
+              <div class="text-end">
+                <strong style="color:#047857;"><%= netOf(o).toLocaleString('ar-DZ') %> دج</strong>
+                <div><span class="pp-chip <%= o.status === 'completed' ? 'success' : 'neutral' %>"><%= stLabels[o.status] || o.status %></span></div>
+              </div>
+            </a>
+          <% }); %>
+        <% } else { %>
+          <p class="pp-muted mb-0">لا توجد طلبات مقبولة بعد.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

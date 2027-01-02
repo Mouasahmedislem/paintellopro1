@@ -1,44 +1,39 @@
-<%- include('../partials/header', { title: 'Admin Login - Paintello Pro' }) %>
+<%- include('../partials/header', { title: 'تسجيل دخول الإدارة - بينتيلو برو' }) %>
 
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-5">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4 p-md-5">
-          <div class="text-center mb-4">
-            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-                 style="width:60px;height:60px;background:#E8EEF6;color:#295797;font-size:1.5rem;">
-              <i class="fas fa-user-shield"></i>
-            </div>
-            <h3 class="fw-bold mb-1">Admin Panel</h3>
-            <p class="text-muted small mb-0">Sign in to manage painters, orders & leads</p>
-          </div>
-
-          <% if (error && error.length) { %>
-            <div class="alert alert-danger rounded-3 small"><%= error[0] %></div>
-          <% } %>
-          <% if (!configured) { %>
-            <div class="alert alert-warning rounded-3 small">
-              Set <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> in your environment to enable login.
-            </div>
-          <% } %>
-
-          <form action="/admin/login" method="POST">
-            <div class="mb-3">
-              <label for="email" class="form-label fw-semibold">Email</label>
-              <input type="email" id="email" name="email" class="form-control rounded-3" required>
-            </div>
-            <div class="mb-4">
-              <label for="password" class="form-label fw-semibold">Password</label>
-              <input type="password" id="password" name="password" class="form-control rounded-3" required>
-            </div>
-            <button type="submit" class="btn w-100 rounded-pill py-2 fw-bold text-white" style="background:#295797;">
-              Sign In
-            </button>
-          </form>
-        </div>
-      </div>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="auth-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
+      <h1 class="mb-1">لوحة الإدارة</h1>
+      <p class="text-muted small mb-0">سجّل الدخول لإدارة الدهانين والطلبات والعملاء المحتملين</p>
     </div>
+
+    <% if (error && error.length) { %>
+      <div class="alert alert-danger small"><%= error[0] %></div>
+    <% } %>
+    <% if (!configured) { %>
+      <div class="alert alert-warning small mb-4">
+        قم بضبط <code>ADMIN_EMAIL</code> و<code>ADMIN_PASSWORD</code> في متغيرات البيئة لتفعيل تسجيل الدخول.
+      </div>
+    <% } %>
+
+    <form action="/admin/login" method="POST">
+      <div class="mb-3">
+        <label for="email" class="form-label">البريد الإلكتروني</label>
+        <input type="email" id="email" name="email" class="form-control" autocomplete="username" required>
+      </div>
+      <div class="mb-4">
+        <label for="password" class="form-label">كلمة المرور</label>
+        <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+        <i class="fas fa-sign-in-alt ms-1" aria-hidden="true"></i> تسجيل الدخول
+      </button>
+    </form>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      <a href="/ar" class="text-decoration-none fw-semibold"><i class="fas fa-arrow-right ms-1" aria-hidden="true"></i> العودة إلى الموقع</a>
+    </p>
   </div>
 </div>
 
